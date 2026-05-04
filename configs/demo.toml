@@ -1,0 +1,21 @@
+# Demo experiment: synthetic data, two trained CPU baselines.
+
+[generator]
+seed = 7
+days = 90
+suspicious_episodes = 96
+label_delay_min_days = 1.0
+label_delay_max_days = 7.0
+
+[split]
+warmup_days = 7
+train_end_day = 54
+calibration_end_day = 63
+test_start_day = 72
+end_day = 90
+
+[evaluation]
+alerts_per_day = 15
+top_k = [5, 10, 15, 30]
+bootstrap_resamples = 500
+latency_events = 500
