@@ -115,10 +115,10 @@ with st.sidebar:
         format="MMM D, HH:mm",
     )
     left, right = st.columns(2)
-    left.button("Previous event", on_click=previous_event, width="stretch")
-    right.button("Next event", on_click=next_event, width="stretch")
-    left.button("Back 1 day", on_click=shift, args=(-timedelta(days=1),), width="stretch")
-    right.button("Forward 1 day", on_click=shift, args=(timedelta(days=1),), width="stretch")
+    left.button("- 1 event", on_click=previous_event, width="stretch")
+    right.button("+ 1 event", on_click=next_event, width="stretch")
+    left.button("- 1 day", on_click=shift, args=(-timedelta(days=1),), width="stretch")
+    right.button("+ 1 day", on_click=shift, args=(timedelta(days=1),), width="stretch")
     st.button("Reset to start of period", on_click=reset, width="stretch")
 
 as_of = pd.Timestamp(st.session_state.as_of)
@@ -204,7 +204,7 @@ with replay_tab:
         row[0].metric("Current event", current["transaction_id"])
         row[1].metric("Amount (USD)", f"{current['amount_minor'] / 100:,.2f}")
         row[2].metric("Score", f"{score:.3f}")
-        row[3].metric("Status", "Alert" if score >= threshold else "Below threshold")
+        row[3].metric("Status", "Alert" if score >= threshold else "No alert")
         st.markdown(
             f"`{current['source_account']}` paid `{current['destination_account']}` by "
             f"{current['payment_type']} at {current['timestamp']:%Y-%m-%d %H:%M} UTC"

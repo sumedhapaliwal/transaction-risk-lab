@@ -200,7 +200,8 @@ def measure_latency(transactions: pd.DataFrame, models: dict[str, RiskModel], ev
             state.update(tx)
             seen += 1
     result = {
-        "scope": "historical feature computation plus one calibrated model call, in process",
+        "scope": "computing the full feature set (tabular and graph, for either model) plus "
+        "one calibrated model call, in process",
         "batch_size": 1,
         "warmup_events": warmup,
     }

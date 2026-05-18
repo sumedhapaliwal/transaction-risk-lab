@@ -51,12 +51,12 @@ def test_application_renders_and_replay_controls_work(run_dir, monkeypatch):
 
     click("Reset to start of period")
     assert replayed() == 1
-    click("Next event")
+    click("+ 1 event")
     assert replayed() == 2
-    click("Forward 1 day")
+    click("+ 1 day")
     assert replayed() > 2
-    click("Back 1 day")
-    click("Previous event")
+    click("- 1 day")
+    click("- 1 event")
     assert replayed() == 1
 
 
