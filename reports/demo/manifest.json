@@ -1,0 +1,103 @@
+{
+  "created_utc": "2026-12-27T06:22:01+00:00",
+  "code_revision": "8cfa747311147abd313d54d981185865c6f7575a",
+  "source_sha256": "069d6eb062f0067494d2f4e6204c1edf1b67ddc07dc51c710ee87aa4d1eabf07",
+  "seed": 7,
+  "feature_schema": "f1",
+  "model_hyperparameters": {
+    "max_iter": 250,
+    "learning_rate": 0.04,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 40,
+    "l2_regularization": 1.0,
+    "early_stopping": false
+  },
+  "split_boundaries": {
+    "warmup": [
+      "2025-01-01T00:00:00+00:00",
+      "2025-01-08T00:00:00+00:00"
+    ],
+    "train": [
+      "2025-01-08T00:00:00+00:00",
+      "2025-02-24T00:00:00+00:00"
+    ],
+    "calibration": [
+      "2025-02-24T00:00:00+00:00",
+      "2025-03-05T00:00:00+00:00"
+    ],
+    "threshold": [
+      "2025-03-05T00:00:00+00:00",
+      "2025-03-14T00:00:00+00:00"
+    ],
+    "test": [
+      "2025-03-14T00:00:00+00:00",
+      "2025-04-01T00:00:00+00:00"
+    ]
+  },
+  "config": {
+    "generator": {
+      "seed": 7,
+      "days": 90,
+      "start": "2025-01-01",
+      "people": 900,
+      "merchants": 80,
+      "employers": 25,
+      "billers": 20,
+      "shopping_events": 6000,
+      "peer_events": 2500,
+      "group_collections": 140,
+      "family_splits": 90,
+      "settle_up_loops": 90,
+      "suspicious_episodes": 96,
+      "label_delay_min_days": 1.0,
+      "label_delay_max_days": 7.0
+    },
+    "split": {
+      "warmup_days": 7,
+      "train_end_day": 54,
+      "calibration_end_day": 63,
+      "test_start_day": 72,
+      "end_day": 90
+    },
+    "evaluation": {
+      "alerts_per_day": 15,
+      "top_k": [
+        5,
+        10,
+        15,
+        30
+      ],
+      "bootstrap_resamples": 500,
+      "latency_events": 500
+    }
+  },
+  "dependencies": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "networkx": "3.7",
+    "plotly": "7.3.0",
+    "streamlit": "1.69.0"
+  },
+  "hardware": {
+    "system": "Windows 11",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "logical_cpus": 12,
+    "omp_num_threads": "2"
+  },
+  "outputs": [
+    "config.json",
+    "features.csv",
+    "manifest.json",
+    "metrics.json",
+    "model_graph.joblib",
+    "model_tabular.joblib",
+    "outcomes.csv",
+    "predictions.csv",
+    "selection.json",
+    "transactions.csv",
+    "truth.csv"
+  ]
+}
