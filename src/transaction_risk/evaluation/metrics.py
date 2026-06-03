@@ -22,12 +22,20 @@ def average_precision(labels, scores) -> float | None:
 
 
 def pr_points(labels, scores) -> list[dict]:
+    """Precision-recall curve vertices.
+
+    Only the first and last point of each recall level are kept, which draws the same step curve
+    with far fewer points.
+    """
     labels = np.asarray(labels)
     if labels.sum() == 0:
         return []
     precision, recall, _ = precision_recall_curve(labels, scores)
+    changes = recall[1:] != recall[:-1]
+    keep = np.r_[True, changes] | np.r_[changes, True]
     return [
-        {"recall": float(r), "precision": float(p)} for p, r in zip(precision, recall, strict=True)
+        {"recall": float(r), "precision": float(p)}
+        for p, r in zip(precision[keep], recall[keep], strict=True)
     ]
 
 

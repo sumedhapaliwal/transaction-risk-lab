@@ -14,6 +14,14 @@ def test_average_precision():
     assert metrics.average_precision(LABELS, SCORES) == pytest.approx(5 / 6)
 
 
+def test_pr_points_keep_the_ends_of_each_recall_level():
+    labels = [1, 0, 0, 0, 1]
+    points = metrics.pr_points(labels, [0.9, 0.8, 0.7, 0.6, 0.5])
+    levels = [p["recall"] for p in points]
+    assert levels == [1.0, 0.5, 0.5, 0.0]
+    assert [p["precision"] for p in points] == [0.4, 0.25, 1.0, 1.0]
+
+
 def test_at_threshold():
     result = metrics.at_threshold(LABELS, SCORES, 0.75)
     assert (result["alerts"], result["true_positives"], result["false_alerts"]) == (2, 1, 1)
