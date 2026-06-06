@@ -79,5 +79,5 @@ Scope: computing the full feature set (tabular and graph, for either model) plus
 
 | Model | Events timed | p50 ms | p95 ms | Events per second |
 | --- | ---: | ---: | ---: | ---: |
-| tabular | 500 | 7.316 | 10.86 | 132.7 |
-| graph | 500 | 6.852 | 10.115 | 140.8 |
+| tabular | 500 | 6.474 | 10.131 | 147.7 |
+| graph | 500 | 6.161 | 8.748 | 158.1 |
