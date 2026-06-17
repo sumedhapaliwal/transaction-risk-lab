@@ -29,6 +29,13 @@ def test_generator_tables_are_consistent(data, small_config):
     assert not {"is_suspicious", "pattern", "episode_id"} & set(transactions.columns)
 
 
+def test_time_of_day_does_not_mark_follow_on_transfers(small_config):
+    transactions, outcomes, _ = generate(small_config.generator)
+    night = transactions["timestamp"].dt.hour < 6
+    positive = outcomes["is_suspicious"] == 1
+    assert abs(night[positive].mean() - night[~positive].mean()) < 0.05
+
+
 def test_identical_duplicates_dropped_and_conflicts_rejected(data):
     transactions = data[0].head(20)
     doubled = pd.concat([transactions, transactions.head(3)])

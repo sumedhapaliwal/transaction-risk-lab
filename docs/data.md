@@ -27,7 +27,8 @@ cycle and layering chain. Participants are drawn from the same population as eve
 identifiers are assigned randomly. Suspicious amounts are drawn from log-normal distributions that
 overlap routine amounts, although their typical values are higher than those of everyday
 payments, and they include more wire transfers than routine peer payments do. No rule of the form
-"amount above X" defines a label.
+"amount above X" defines a label. Follow-on transfers in both legitimate and suspicious sequences
+draw their time of day from the same daytime-weighted distribution as other activity.
 
 Each label becomes available 1 to 7 days (uniform, configurable) after its event, whether it is
 positive or negative.

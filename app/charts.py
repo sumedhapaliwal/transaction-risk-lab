@@ -27,7 +27,9 @@ def _style(figure: go.Figure, height: int = 360, **layout) -> go.Figure:
     return figure
 
 
-def network(edges: pd.DataFrame, focus: list[str], highlight: str | None) -> go.Figure:
+def network(
+    edges: pd.DataFrame, focus: list[str], highlight: str | None, highlight_label: str
+) -> go.Figure:
     """Directed account graph. Arrows point from payer to payee."""
     graph = nx.DiGraph()
     graph.add_nodes_from(focus)
@@ -42,8 +44,8 @@ def network(edges: pd.DataFrame, focus: list[str], highlight: str | None) -> go.
     for (source, destination), rows in grouped.items():
         x0, y0 = position[source]
         x1, y1 = position[destination]
-        alerted = any(r.transaction_id == highlight for r in rows)
-        color = ORANGE if alerted else MUTED
+        marked = any(r.transaction_id == highlight for r in rows)
+        color = ORANGE if marked else MUTED
         figure.add_annotation(
             x=x1,
             y=y1,
@@ -58,7 +60,7 @@ def network(edges: pd.DataFrame, focus: list[str], highlight: str | None) -> go.
             arrowsize=1.1,
             standoff=10,
             startstandoff=10,
-            arrowwidth=2.6 if alerted else 1.1,
+            arrowwidth=2.6 if marked else 1.1,
             arrowcolor=color,
             text="",
         )
@@ -68,7 +70,7 @@ def network(edges: pd.DataFrame, focus: list[str], highlight: str | None) -> go.
         hover_y.append(y0 + 0.55 * (y1 - y0))
         hover_text.append(
             f"{source} to {destination}<br>{len(rows)} transfer(s), {total:,.2f} USD<br>"
-            f"latest {latest:%Y-%m-%d %H:%M}" + ("<br>alerted transfer" if alerted else "")
+            f"latest {latest:%Y-%m-%d %H:%M}" + (f"<br>{highlight_label}" if marked else "")
         )
         hover_color.append(color)
     figure.add_trace(
@@ -148,7 +150,7 @@ def pr_curves(models: dict) -> go.Figure:
                 y=[p["precision"] for p in points],
                 mode="lines",
                 name=f"{name} (AP {entry['test']['average_precision']:.3f})",
-                line={"color": SERIES[name], "width": 2, "shape": "vh"},
+                line={"color": SERIES[name], "width": 2, "shape": "hv"},
             )
         )
     figure.update_xaxes(title="Recall", range=[0, 1])

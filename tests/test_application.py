@@ -1,5 +1,6 @@
 """End to end: artefacts, command line and application start."""
 
+import shutil
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -18,6 +19,18 @@ def test_run_is_complete_and_reported_metrics_match_predictions(run_dir):
 
         expected = average_precision_score(part["label"], part["score"])
         assert entry["test"]["average_precision"] == expected
+
+
+def test_outputs_from_other_data_are_not_reused(run_dir, small_config, tmp_path):
+    copy = tmp_path / "run"
+    shutil.copytree(run_dir, copy)
+    assert pipeline.is_complete(copy)
+    with (copy / "transactions.csv").open("a", encoding="utf-8") as handle:
+        handle.write("\n")
+    assert not pipeline.is_complete(copy)
+    pipeline.generate_data(small_config, copy)
+    assert not (copy / "predictions.csv").exists()
+    assert not (copy / "model_graph.joblib").exists()
 
 
 def test_replay_command_scores_with_the_saved_model(run_dir, capsys):

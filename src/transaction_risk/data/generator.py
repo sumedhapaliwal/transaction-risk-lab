@@ -82,6 +82,17 @@ class _Builder:
         hour = float(np.clip(self.rng.normal(14, 4.5), 0, 23.98))
         return int(day) * SECONDS_PER_DAY + int(hour * 3600)
 
+    def follow(self, after: float, max_hours: float) -> float:
+        """A daytime-weighted moment after ``after``, about ``max_hours`` later at most.
+
+        Follow-on transfers, legitimate or not, use this so that time of day does not mark them.
+        """
+        target = after + self.rng.uniform(0.5, max_hours) * 3600
+        candidate = self.moment(target // SECONDS_PER_DAY)
+        if candidate <= after:
+            candidate = self.moment(target // SECONDS_PER_DAY + 1)
+        return candidate
+
     def pick(self, pool: list[str]) -> str:
         return pool[int(self.rng.integers(len(pool)))]
 
@@ -194,7 +205,7 @@ class _Builder:
             venue = (
                 self.pick(self.merchants) if self.rng.random() < 0.7 else self.persons(1, day)[0]
             )
-            t = last + self.rng.uniform(2, 36) * 3600
+            t = self.follow(last, 36)
             self.emit(organiser, venue, t, total, self.moved_kind(), "group_collection", episode)
 
     def family_splits(self):
@@ -209,7 +220,7 @@ class _Builder:
                 value = self.amount(300)
                 self.emit(payer, other, t, value, self.peer_kind(), "family_split", episode)
                 if self.rng.random() < 0.6:
-                    later = t + self.rng.uniform(3, 60) * 3600
+                    later = self.follow(t, 60)
                     self.emit(other, merchant, later, value, "card", "family_split", episode)
 
     def settle_up_loops(self):
@@ -224,7 +235,7 @@ class _Builder:
                 dst = members[(i + 1) % len(members)]
                 value = int(value * self.rng.uniform(0.8, 1.15))
                 self.emit(src, dst, t, value, self.peer_kind(), "settle_up", episode)
-                t += self.rng.uniform(1, 40) * 3600
+                t = self.follow(t, 40)
 
     # -- suspicious sequences --------------------------------------------
     def suspicious(self):
@@ -240,9 +251,6 @@ class _Builder:
     def _move(self, src, dst, t, value, pattern, episode):
         self.emit(src, dst, t, value, self.moved_kind(), pattern, episode, 1)
 
-    def _hop(self) -> float:
-        return float(self.rng.uniform(0.5, 24)) * 3600
-
     def _gather_scatter(self, day, episode):
         n_in = int(self.rng.integers(3, 7))
         n_out = int(self.rng.integers(1, 4))
@@ -255,18 +263,18 @@ class _Builder:
             self._move(src, collector, t, value, "gather_scatter", episode)
         for dst in rest[n_in:]:
             share = int(total / n_out * self.rng.uniform(0.85, 0.98))
-            self._move(collector, dst, last + self._hop(), share, "gather_scatter", episode)
+            self._move(collector, dst, self.follow(last, 24), share, "gather_scatter", episode)
 
     def _scatter_gather(self, day, episode):
         k = int(self.rng.integers(3, 6))
         origin, sink, *mules = self.persons(k + 2, day)
         t = self.moment(day)
         for mule in mules:
-            sent = t + self.rng.uniform(0, 12) * 3600
+            sent = self.follow(t, 12)
             value = self.amount(400)
             self._move(origin, mule, sent, value, "scatter_gather", episode)
             forwarded = int(value * self.rng.uniform(0.9, 0.99))
-            self._move(mule, sink, sent + self._hop(), forwarded, "scatter_gather", episode)
+            self._move(mule, sink, self.follow(sent, 24), forwarded, "scatter_gather", episode)
 
     def _path(self, members, day, episode, pattern):
         t = self.moment(day)
@@ -274,7 +282,7 @@ class _Builder:
         for src, dst in members:
             self._move(src, dst, t, value, pattern, episode)
             value = int(value * self.rng.uniform(0.92, 0.99))
-            t += self._hop()
+            t = self.follow(t, 24)
 
     def _cycle(self, day, episode):
         members = self.persons(int(self.rng.integers(3, 6)), day)

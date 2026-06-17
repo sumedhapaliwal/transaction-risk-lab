@@ -32,6 +32,9 @@ TRAINED_FILES = (
 )
 
 
+EVALUATION_FILES = ("metrics.json", "manifest.json", "report.md")
+
+
 def _write_json(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
 
@@ -44,8 +47,15 @@ def _write_csv(frame: pd.DataFrame, path: Path) -> None:
     frame.to_csv(path, index=False, lineterminator="\n")
 
 
+def _discard(run_dir: Path, names: tuple[str, ...]) -> None:
+    """Remove outputs that no longer correspond to what is about to be written."""
+    for name in names:
+        (run_dir / name).unlink(missing_ok=True)
+
+
 def generate_data(config: ExperimentConfig, run_dir: Path) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
+    _discard(run_dir, (*TRAINED_FILES, *EVALUATION_FILES))
     for name, frame in zip(DATA_FILES, generate(config.generator), strict=True):
         _write_csv(frame, run_dir / name)
     _write_json(run_dir / "config.json", config.to_dict())
@@ -142,6 +152,7 @@ def predict(models: dict[str, RiskModel], table: pd.DataFrame) -> pd.DataFrame:
 
 def train(run_dir: Path) -> None:
     config = load_config(run_dir)
+    _discard(run_dir, EVALUATION_FILES)
     transactions, outcomes, _ = load_data(run_dir)
     features = build_features(transactions)
     table = modelling_table(features, outcomes, config)
@@ -385,7 +396,7 @@ def evaluate(run_dir: Path) -> dict:
     manifest = {
         "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "code_revision": _code_revision(),
-        "source_sha256": hashlib.sha256((run_dir / "transactions.csv").read_bytes()).hexdigest(),
+        "source_sha256": _checksum(run_dir),
         "seed": config.generator.seed,
         "feature_schema": FEATURE_SCHEMA_VERSION,
         "model_hyperparameters": HYPERPARAMETERS,
@@ -415,5 +426,12 @@ def evaluate(run_dir: Path) -> dict:
 
 
 def is_complete(run_dir: Path) -> bool:
+    """All artefacts exist and were evaluated against the data now in the directory."""
     names = (*DATA_FILES, *TRAINED_FILES, "config.json", "metrics.json", "manifest.json")
-    return all((run_dir / n).exists() for n in names)
+    if not all((run_dir / n).exists() for n in names):
+        return False
+    return read_json(run_dir / "manifest.json")["source_sha256"] == _checksum(run_dir)
+
+
+def _checksum(run_dir: Path) -> str:
+    return hashlib.sha256((run_dir / "transactions.csv").read_bytes()).hexdigest()

@@ -225,10 +225,11 @@ with replay_tab:
             accounts = [current["source_account"], current["destination_account"]]
             edges = snapshot.neighbourhood(transactions, accounts, as_of, lookback_days=7)
             st.plotly_chart(
-                charts.network(edges, accounts, current["transaction_id"]),
+                charts.network(edges, accounts, current["transaction_id"], "current transfer"),
                 width="stretch",
                 key="replay_network",
             )
+            st.caption("Orange arrow: the current transfer, whether or not it raised an alert.")
     st.subheader("Alert queue")
     if queue.empty:
         st.info("No alerts at this replay time for the selected model and threshold.")
@@ -285,7 +286,9 @@ with investigate:
         hops = controls[1].radio("Steps from the two parties", [1, 2], horizontal=True)
         edges = snapshot.neighbourhood(history, accounts, moment, lookback, hops)
         st.plotly_chart(
-            charts.network(edges, accounts, chosen), width="stretch", key="alert_network"
+            charts.network(edges, accounts, chosen, "alerted transfer"),
+            width="stretch",
+            key="alert_network",
         )
         st.caption(
             f"{len(edges)} transfers shown (limit 80). Blue: the two parties. Orange arrow: the "
