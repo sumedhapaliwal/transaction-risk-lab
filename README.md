@@ -65,29 +65,31 @@ Settings are in `configs/demo.toml`.
 
 ## Measured results
 
-Held-out period: 14 to 31 March 2025 (simulated dates), 4,834 events, 83 suspicious (1.72%),
+Held-out period: 14 to 31 March 2025 (simulated dates), 4,837 events, 94 suspicious (1.94%),
 dataset `synthetic-v1-seed7`. Full tables: [reports/demo/report.md](reports/demo/report.md);
 machine and dependency versions: [reports/demo/manifest.json](reports/demo/manifest.json).
 
 | | Tabular | Tabular + graph |
 | --- | ---: | ---: |
-| Average precision | 0.527 | 0.610 |
-| 95% interval (day bootstrap) | 0.381 to 0.682 | 0.483 to 0.728 |
-| Recall reviewing the top 10 of each day | 0.614 | 0.663 |
-| Precision reviewing the top 10 of each day | 0.283 | 0.306 |
-| Precision / recall at the best-F1 threshold | 0.625 / 0.482 | 0.900 / 0.325 |
-| Precision / recall at the review-capacity threshold | 0.237 / 0.687 | 0.288 / 0.723 |
+| Average precision | 0.551 | 0.623 |
+| 95% interval (day bootstrap) | 0.443 to 0.654 | 0.500 to 0.737 |
+| Recall reviewing the top 10 of each day | 0.670 | 0.691 |
+| Precision reviewing the top 10 of each day | 0.350 | 0.361 |
+| Precision / recall at the best-F1 threshold | 0.527 / 0.511 | 0.688 / 0.468 |
+| Precision / recall at the review-capacity threshold | 0.325 / 0.787 | 0.332 / 0.809 |
 
-The paired difference in average precision is +0.083 (95% interval +0.037 to +0.113).
+The paired difference in average precision is +0.073 (95% interval +0.027 to +0.106).
 
 Reading these numbers:
 
 - They come from one generator seed and 18 test days. The interval covers which days were
   sampled, not variation between generated datasets.
-- The graph model is not better everywhere. Its best-F1 threshold is much stricter, so at that
-  threshold it finds fewer suspicious transfers than the tabular model, with far fewer false
-  alerts.
-- Both models overstate probabilities in the middle of the range on the test period.
+- The graph model is not better everywhere. At the best-F1 thresholds it finds slightly fewer
+  suspicious transfers than the tabular model (with fewer than half the false alerts), and it
+  catches fewer of the gather-scatter transfers. With a budget of 10 reviews a day the two are
+  close.
+- Calibration is close in most probability bins. The bins between 0.5 and 0.75 hold few events,
+  and the tabular model overstates risk there.
 - Daily top-K needs a completed day's scores; it is not a live alerting rule.
 
 ## How it fits together
