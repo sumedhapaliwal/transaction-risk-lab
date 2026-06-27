@@ -92,6 +92,9 @@ Reading these numbers:
   and the tabular model overstates risk there.
 - Daily top-K needs a completed day's scores; it is not a live alerting rule.
 
+A leak in the generator (suspicious transfers were more often at night) was found and fixed after
+held-out results had already been seen; see [docs/method.md](docs/method.md#change-made-after-seeing-held-out-results).
+
 ## How it fits together
 
 ```

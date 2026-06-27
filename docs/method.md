@@ -46,3 +46,24 @@ Intervals resample whole calendar days with replacement (percentile method, pair
 models). With 18 test days and a few dozen episodes the intervals are wide, and dependence between
 neighbouring days is not modelled. One generator seed is evaluated, so the comparison says nothing
 about variation between generated datasets.
+
+## Change made after seeing held-out results
+
+The first version of the generator offset follow-on transfers in suspicious sequences by a random
+number of hours, so a disproportionate share of them fell at night (19.6% of suspicious events in
+hours 00 to 05 UTC, against 3.7% of the rest). `hour` is a model feature, so both models could
+use this. A code review found it after held-out results had been computed and read.
+
+The generator now gives follow-on transfers, legitimate and suspicious alike, the same
+daytime-weighted time of day (3.1% night events in both classes).
+
+| Held-out average precision | Before | After |
+| --- | ---: | ---: |
+| Tabular | 0.527 | 0.551 |
+| Tabular + graph | 0.610 | 0.623 |
+
+Splits, feature definitions and model hyperparameters did not change. The fix changes the
+generated events, including those in the test period, so the two columns are not measured on
+identical data. Because the test period had been looked at before the change, the current figures
+are not from a completely untouched test set.
+
