@@ -34,14 +34,19 @@ def _parser() -> argparse.ArgumentParser:
     demo.add_argument("--no-serve", action="store_true", help="prepare artefacts only")
     demo.add_argument("--port", type=int, default=8501)
 
-    add("train", "build features and train both models")
+    importer = add("import-ibm", "import a local IBM AML transaction CSV")
+    importer.add_argument("--source", type=Path, required=True, help="path to *_Trans.csv")
+    importer.add_argument("--config", type=Path, default=Path("configs/ibm.toml"))
+    importer.set_defaults(run_dir=Path("artifacts/ibm"))
+
+    add("train", "build features and train the models")
     evaluate = add("evaluate", "compute metrics from saved predictions")
     evaluate.add_argument(
         "--report-dir", type=Path, help="also copy metrics, manifest and a Markdown report here"
     )
     replay = add("replay", "stream events up to a time through a saved model")
     replay.add_argument("--as-of", required=True, help="ISO time, for example 2025-03-20T12:00")
-    replay.add_argument("--model", choices=("tabular", "graph"), default="graph")
+    replay.add_argument("--model", choices=("rules", "tabular", "graph"), default="graph")
     replay.add_argument("--policy", choices=("f1", "capacity"), default="f1")
     replay.add_argument("--limit", type=int, default=10)
     return parser
@@ -77,11 +82,13 @@ def _replay(args: argparse.Namespace) -> None:
     ]
     as_of = pd.Timestamp(args.as_of)
     as_of = as_of.tz_localize("UTC") if as_of.tzinfo is None else as_of.tz_convert("UTC")
-    start = config.split.boundaries(pipeline.data_start(config))["test"][0]
+    start = pipeline.load_bounds(args.run_dir)["test"][0]
     if as_of < start:
         print(f"replay covers the held-out period, which starts {start.isoformat()}")
         return
-    scores = stream_scores(transactions, model, as_of, start)
+    scores = stream_scores(
+        transactions, model, as_of, start, max_events=config.models.history_max_events
+    )
     alerts = scores[scores["calibrated_probability"] >= threshold]
     print(
         f"{len(scores)} events scored up to {as_of.isoformat()} by {model.version}; "
@@ -100,6 +107,20 @@ def main(argv: list[str] | None = None) -> int:
 
     from . import pipeline
     from .config import ExperimentConfig
+    from .data.ibm import IbmImportError
+
+    def imported() -> None:
+        if not args.config.exists():
+            raise SystemExit(f"config not found: {args.config}")
+        report = pipeline.import_ibm(ExperimentConfig.load(args.config), args.source, args.run_dir)
+        subset = report["subset"]
+        print(
+            f"imported {subset['rows']} of {report['file']['rows']} rows, "
+            f"{subset['first_event']} to {subset['last_event']}; prevalence "
+            f"{subset['prevalence']:.5f} (file {report['file']['prevalence']:.5f}); "
+            f"rejected {sum(report['rejected'].values())}; details in "
+            f"{args.run_dir / 'import_report.json'}"
+        )
 
     def configured() -> ExperimentConfig:
         if args.config.exists():
@@ -109,7 +130,9 @@ def main(argv: list[str] | None = None) -> int:
         return ExperimentConfig()
 
     try:
-        if args.command == "generate":
+        if args.command == "import-ibm":
+            imported()
+        elif args.command == "generate":
             pipeline.generate_data(configured(), args.run_dir)
             print(f"data written to {args.run_dir}")
         elif args.command == "train":
@@ -121,6 +144,12 @@ def main(argv: list[str] | None = None) -> int:
             _replay(args)
         elif args.command == "demo":
             if args.rebuild or not pipeline.is_complete(args.run_dir):
+                record = args.run_dir / "dataset.json"
+                if record.exists() and pipeline.read_json(record)["kind"] != "synthetic":
+                    raise SystemExit(
+                        f"{args.run_dir} holds imported data: run `train` and `evaluate` on it "
+                        "rather than `demo --rebuild`"
+                    )
                 print("preparing demo artefacts: generate, train, evaluate")
                 pipeline.generate_data(configured(), args.run_dir)
                 pipeline.train(args.run_dir)
@@ -145,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
                     "false",
                 ]
                 return subprocess.call(command, env=env)
-    except FileNotFoundError as error:
+    except (FileNotFoundError, IbmImportError) as error:
         raise SystemExit(str(error)) from error
     return 0
 

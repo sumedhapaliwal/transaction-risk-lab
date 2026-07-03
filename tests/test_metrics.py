@@ -41,16 +41,16 @@ def test_best_f1_and_capacity_thresholds():
     assert metrics.capacity_threshold(SCORES, days=1, alerts_per_day=2) == 0.8
 
 
-def test_daily_top_k():
+def test_top_k_per_period():
     frame = pd.DataFrame(
         {
             "transaction_id": list("abcdef"),
-            "day": ["d1"] * 3 + ["d2"] * 3,
+            "period": ["d1"] * 3 + ["d2"] * 3,
             "score": [0.9, 0.5, 0.1, 0.8, 0.7, 0.6],
             "label": [1, 0, 1, 0, 0, 1],
         }
     )
-    result = metrics.daily_top_k(frame, 1)
+    result = metrics.top_k_per_period(frame, 1)
     assert (result["reviewed"], result["true_positives"]) == (2, 1)
     assert result["precision"] == 0.5
     assert result["recall"] == pytest.approx(1 / 3)
@@ -58,3 +58,10 @@ def test_daily_top_k():
 
 def test_brier():
     assert metrics.brier([1, 0], [0.8, 0.4]) == pytest.approx((0.04 + 0.16) / 2)
+
+
+def test_bootstrap_refuses_to_give_intervals_from_too_few_blocks():
+    frame = pd.DataFrame({"period": ["a", "a", "b", "b"], "label": [1, 0, 1, 0], "m": SCORES[:4]})
+    result = metrics.block_bootstrap(frame, ["m"], resamples=10)
+    assert result["average_precision_95"]["m"] is None
+    assert "no intervals" in result["note"]

@@ -1,0 +1,28 @@
+# Imported IBM AML data: a contiguous window from a local *_Trans.csv file.
+# The file's duration and volume are not known here: read artifacts/ibm/import_report.json after
+# importing and adjust these settings before training if they do not suit the window.
+
+[ingest]
+max_events = 200000
+start = ""                    # empty: from the first event in the file
+label_delay_min_hours = 1.0   # assumption: the file has no label availability times
+label_delay_max_hours = 12.0
+seed = 7
+drop_identical = false
+
+[fractions]                   # shares of the imported events in time order
+warmup = 0.10
+train_end = 0.60
+calibration_end = 0.70
+test_start = 0.80
+
+[evaluation]
+alerts_per_day = 200
+top_k = [50, 100, 500]
+period_hours = 24
+bootstrap_resamples = 500
+latency_events = 500
+
+[models]
+candidates = 3                # same predeclared list for the tabular and graph variants
+history_max_events = 1000

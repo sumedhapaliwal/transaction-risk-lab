@@ -19,9 +19,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import charts  # noqa: E402
 
 from transaction_risk import pipeline  # noqa: E402
+from transaction_risk.data.contracts import minor_units  # noqa: E402
 from transaction_risk.models.baselines import MODEL_TITLES  # noqa: E402
 from transaction_risk.replay import snapshot  # noqa: E402
 
+ALERT_CHOICES = 500
 RUN_DIR = Path(os.environ.get("TRANSACTION_RISK_RUN_DIR", "artifacts/demo"))
 
 st.set_page_config(page_title="Transaction Risk Lab", layout="wide")
@@ -55,11 +57,18 @@ run = load_run(str(RUN_DIR), (RUN_DIR / "manifest.json").stat().st_mtime)
 transactions: pd.DataFrame = run["transactions"]
 metrics = run["metrics"]
 test = next(s for s in metrics["splits"] if s["split"] == "test")
-test_start = pd.Timestamp(test["from"], tz="UTC")
+test_start = pd.Timestamp(test["from"])
 test_events = transactions[transactions["timestamp"] >= test_start]
 first_time = test_events["timestamp"].iloc[0].to_pydatetime()
 last_time = test_events["timestamp"].iloc[-1].to_pydatetime()
-default_time = min(last_time, first_time + timedelta(days=7))
+default_time = first_time + min(timedelta(days=7), (last_time - first_time) / 2)
+data_label = {
+    "synthetic": "generated events, not real payments",
+    "ibm-aml": "IBM AML synthetic data imported from a local file, not real payments",
+}[metrics["dataset"]["kind"]]
+period_hours = metrics["period_hours"]
+step = timedelta(hours=period_hours)
+step_label = "1 day" if period_hours == 24 else f"{period_hours} h"
 
 # -- replay controls --------------------------------------------------------
 if "as_of" not in st.session_state:
@@ -88,9 +97,7 @@ def reset() -> None:
 
 with st.sidebar:
     st.markdown("**Data: synthetic**")
-    st.caption(
-        f"{metrics['dataset']['id']}: generated events, not real payments. All times are UTC."
-    )
+    st.caption(f"{metrics['dataset']['id']}: {data_label}. All times are UTC.")
     model = st.radio(
         "Scoring model",
         list(metrics["models"]),
@@ -117,8 +124,8 @@ with st.sidebar:
     left, right = st.columns(2)
     left.button("- 1 event", on_click=previous_event, width="stretch")
     right.button("+ 1 event", on_click=next_event, width="stretch")
-    left.button("- 1 day", on_click=shift, args=(-timedelta(days=1),), width="stretch")
-    right.button("+ 1 day", on_click=shift, args=(timedelta(days=1),), width="stretch")
+    left.button(f"- {step_label}", on_click=shift, args=(-step,), width="stretch")
+    right.button(f"+ {step_label}", on_click=shift, args=(step,), width="stretch")
     st.button("Reset to start of period", on_click=reset, width="stretch")
 
 as_of = pd.Timestamp(st.session_state.as_of)
@@ -137,21 +144,25 @@ overview, replay_tab, investigate, experiments = st.tabs(
 )
 
 
-def money(frame: pd.DataFrame) -> pd.Series:
-    return frame["amount_minor"] / 100
-
-
 TABLE_COLUMNS = {
     "alert_id": "Alert",
     "transaction_id": "Transaction",
     "timestamp": st.column_config.DatetimeColumn("Time (UTC)", format="YYYY-MM-DD HH:mm"),
     "source_account": "From",
     "destination_account": "To",
-    "amount": st.column_config.NumberColumn("Amount (USD)", format="%.2f"),
+    "amount": st.column_config.NumberColumn("Amount", format="%.2f"),
+    "currency": "Currency",
     "payment_type": "Type",
     "calibrated_probability": st.column_config.NumberColumn("Score", format="%.3f"),
     "review_state": "Review state",
 }
+
+
+def interval_text(value, sign: str = "") -> str:
+    if value is None:
+        return "not reported (too few blocks)"
+    return f"{value[0]:{sign}.3f} to {value[1]:{sign}.3f}"
+
 
 with overview:
     data = metrics["dataset"]
@@ -161,7 +172,8 @@ with overview:
     row[2].metric("Held-out events replayed", f"{len(replayed):,} of {len(test_events):,}")
     row[3].metric("Alerts so far", f"{len(queue):,}")
     st.markdown(
-        f"Held-out period: **{test['from']}** to **{test['to_exclusive']}** (exclusive). "
+        f"Held-out period: **{test_start:%Y-%m-%d %H:%M}** to "
+        f"**{pd.Timestamp(test['to_exclusive']):%Y-%m-%d %H:%M}** UTC (exclusive). "
         f"Seed {data['seed']}."
     )
     st.subheader("Held-out results")
@@ -175,8 +187,8 @@ with overview:
                 {
                     "Model": MODEL_TITLES[name],
                     "Average precision": entry["test"]["average_precision"],
-                    "95% interval": "{:.3f} to {:.3f}".format(
-                        *metrics["confidence"]["average_precision_95"][name]
+                    "95% interval": interval_text(
+                        metrics["confidence"]["average_precision_95"][name]
                     ),
                     "Brier score": entry["test"]["brier"],
                     "Prevalence": test["prevalence"],
@@ -202,7 +214,8 @@ with replay_tab:
         score = float(saved[current["transaction_id"]])
         row = st.columns(4)
         row[0].metric("Current event", current["transaction_id"])
-        row[1].metric("Amount (USD)", f"{current['amount_minor'] / 100:,.2f}")
+        current_amount = current["amount_minor"] / minor_units(current["currency"])
+        row[1].metric(f"Amount ({current['currency']})", f"{current_amount:,.2f}")
         row[2].metric("Score", f"{score:.3f}")
         row[3].metric("Status", "Alert" if score >= threshold else "No alert")
         st.markdown(
@@ -212,7 +225,7 @@ with replay_tab:
         left, right = st.columns([1, 1])
         with left:
             st.subheader("Latest events")
-            latest = replayed.tail(15).iloc[::-1].assign(amount=money)
+            latest = replayed.tail(15).iloc[::-1].assign(amount=snapshot.amounts)
             latest["calibrated_probability"] = latest["transaction_id"].map(saved)
             st.dataframe(
                 latest[[c for c in TABLE_COLUMNS if c in latest.columns]],
@@ -234,7 +247,7 @@ with replay_tab:
     if queue.empty:
         st.info("No alerts at this replay time for the selected model and threshold.")
     else:
-        shown = queue.assign(amount=money)[list(TABLE_COLUMNS)]
+        shown = queue.assign(amount=snapshot.amounts)[list(TABLE_COLUMNS)]
         st.dataframe(shown, column_config=TABLE_COLUMNS, hide_index=True, width="stretch")
         st.download_button(
             "Download alert queue (CSV)",
@@ -250,8 +263,10 @@ with investigate:
         labels = {
             r.transaction_id: f"{r.alert_id} | score {r.calibrated_probability:.3f} | "
             f"{r.timestamp:%m-%d %H:%M}"
-            for r in queue.itertuples()
+            for r in queue.head(ALERT_CHOICES).itertuples()
         }
+        if len(queue) > ALERT_CHOICES:
+            st.caption(f"The {ALERT_CHOICES} highest-scoring of {len(queue):,} alerts are listed.")
         chosen = st.selectbox("Alert", list(labels), format_func=labels.get)
         bundle = snapshot.evidence_bundle(
             transactions, run["features"], run["predictions"], model, threshold, chosen
@@ -266,7 +281,8 @@ with investigate:
         )
         row = st.columns(4)
         row[0].metric("Score", f"{bundle['score']['calibrated_probability']:.3f}")
-        row[1].metric("Amount (USD)", f"{event['amount_minor'] / 100:,.2f}")
+        event_amount = event["amount_minor"] / minor_units(event["currency"])
+        row[1].metric(f"Amount ({event['currency']})", f"{event_amount:,.2f}")
         row[2].metric("From", accounts[0])
         row[3].metric("To", accounts[1])
 
@@ -318,7 +334,7 @@ with investigate:
             st.write("No earlier held-out alerts involve either account.")
         else:
             st.dataframe(
-                linked.assign(amount=money)[list(TABLE_COLUMNS)],
+                linked.assign(amount=snapshot.amounts)[list(TABLE_COLUMNS)],
                 column_config=TABLE_COLUMNS,
                 hide_index=True,
                 width="stretch",
@@ -342,17 +358,16 @@ with experiments:
         "Held-out period, synthetic data. Average precision is scikit-learn's step-wise "
         "average_precision_score. Retrospective labels."
     )
-    difference = metrics["confidence"].get("difference_95")
-    if difference:
-        gap = (
-            metrics["models"]["graph"]["test"]["average_precision"]
-            - metrics["models"]["tabular"]["test"]["average_precision"]
-        )
-        st.markdown(
-            f"Graph minus tabular average precision: **{gap:+.3f}** (95% interval "
-            f"{difference[0]:+.3f} to {difference[1]:+.3f}, resampling "
-            f"{metrics['confidence']['blocks']} whole days). One generator seed."
-        )
+    gap = (
+        metrics["models"]["graph"]["test"]["average_precision"]
+        - metrics["models"]["tabular"]["test"]["average_precision"]
+    )
+    difference = metrics["confidence"]["differences_95"]["graph minus tabular"]
+    st.markdown(
+        f"Graph minus tabular average precision: **{gap:+.3f}** (95% interval "
+        f"{interval_text(difference, '+')}; {metrics['confidence']['method']}, "
+        f"{metrics['confidence']['blocks']} blocks). One seed."
+    )
     left, right = st.columns(2)
     with left:
         st.subheader("Precision and recall")
@@ -372,27 +387,23 @@ with experiments:
         hide_index=True,
         width="stretch",
     )
-    st.subheader("Daily review budget")
+    st.subheader("Review budget")
     st.caption(
-        "The K highest scores of each completed day. This is an offline ranking measure, not a "
-        "live alerting rule."
+        f"The K highest scores of each completed {period_hours}-hour period. This is an offline "
+        "ranking measure, not a live alerting rule."
     )
     left, right = st.columns(2)
     left.plotly_chart(charts.top_k(metrics["models"], "precision"), width="stretch")
     right.plotly_chart(charts.top_k(metrics["models"], "recall"), width="stretch")
     st.subheader("Failure slices (at the best-F1 threshold)")
-    st.caption("Pattern names are generator truth, used only for evaluation.")
-    st.dataframe(
-        pd.DataFrame(
-            [
-                {"model": name, **row}
-                for name, entry in metrics["models"].items()
-                for row in entry["test"]["pattern_slices"]
-            ]
-        ),
-        hide_index=True,
-        width="stretch",
-    )
+    pattern_rows = [
+        {"model": name, **row}
+        for name, entry in metrics["models"].items()
+        for row in entry["test"]["pattern_slices"]
+    ]
+    if pattern_rows:
+        st.caption("Pattern names are generator truth, used only for evaluation.")
+        st.dataframe(pd.DataFrame(pattern_rows), hide_index=True, width="stretch")
     st.dataframe(
         pd.DataFrame(
             [

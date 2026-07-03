@@ -50,16 +50,13 @@ def test_identical_duplicates_dropped_and_conflicts_rejected(data):
     [
         ({"amount_minor": 10.5}, "integer"),
         ({"amount_minor": 0}, "positive"),
-        ({"payment_type": "cheque"}, "payment types"),
-        ({"currency": "EUR"}, "currencies"),
+        ({"payment_type": "barter"}, "payment types"),
+        ({"currency": "XYZ"}, "currencies"),
     ],
 )
 def test_invalid_records_are_rejected(data, change, message):
     frame = data[0].head(5).copy()
     for column, value in change.items():
-        if column == "currency":
-            frame.loc[frame.index[0], column] = value
-        else:
-            frame[column] = value
+        frame[column] = value
     with pytest.raises(DataValidationError, match=message):
         validate_transactions(frame)

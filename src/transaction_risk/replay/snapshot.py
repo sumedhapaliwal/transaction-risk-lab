@@ -12,10 +12,12 @@ from collections.abc import Callable
 
 import pandas as pd
 
-from ..data.contracts import Alert, Transaction
+from ..data.contracts import Alert, Transaction, minor_units
 from ..features.history import (
+    CURRENCY_FEATURE,
     FEATURE_SCHEMA_VERSION,
     GRAPH_FEATURES,
+    MAX_EVENTS_PER_ACCOUNT,
     TABULAR_FEATURES,
     HistoryState,
     iter_batches,
@@ -24,6 +26,11 @@ from ..models.baselines import RiskModel
 
 EVIDENCE_LOOKBACK_DAYS = 30
 EVIDENCE_EVENTS_PER_ACCOUNT = 50
+
+
+def amounts(rows: pd.DataFrame) -> pd.Series:
+    """Amounts in whole units of each row's own currency."""
+    return rows["amount_minor"] / rows["currency"].map(minor_units)
 
 
 def visible(transactions: pd.DataFrame, as_of: pd.Timestamp) -> pd.DataFrame:
@@ -113,7 +120,7 @@ def account_timeline(events: pd.DataFrame, account: str, as_of: pd.Timestamp) ->
     outgoing = rows["source_account"] == account
     rows["direction"] = outgoing.map({True: "out", False: "in"})
     rows["counterparty"] = rows["destination_account"].where(outgoing, rows["source_account"])
-    rows["amount"] = rows["amount_minor"] / 100
+    rows["amount"] = amounts(rows)
     rows["signed_amount"] = rows["amount"].where(~outgoing, -rows["amount"])
     return rows.sort_values(["timestamp", "transaction_id"]).reset_index(drop=True)
 
@@ -197,13 +204,13 @@ def evidence_bundle(
     row = features[features["transaction_id"] == transaction_id].iloc[0]
     values = {
         name: (None if pd.isna(row[name]) else float(row[name]))
-        for name in (*TABULAR_FEATURES, *GRAPH_FEATURES)
+        for name in (*TABULAR_FEATURES, *GRAPH_FEATURES, CURRENCY_FEATURE)
     }
     probability = float(prediction["calibrated_probability"])
     bundle = {
         "alert_id": f"AL-{model}-{transaction_id}",
         "as_of": moment.isoformat(),
-        "data_mode": f"synthetic ({event['dataset_id']})",
+        "data_mode": f"synthetic data ({event['dataset_id']})",
         "transaction": _record(event.to_dict()),
         "score": {
             "model": model,
@@ -256,12 +263,13 @@ def stream_scores(
     as_of: pd.Timestamp,
     score_from: pd.Timestamp,
     on_batch: Callable[[list[Transaction], list[float]], None] | None = None,
+    max_events: int = MAX_EVENTS_PER_ACCOUNT,
 ) -> pd.DataFrame:
     """Replay events through the history state one timestamp at a time and score them.
 
     Events before ``score_from`` only build history. Events after ``as_of`` are never read.
     """
-    state = HistoryState()
+    state = HistoryState(max_events)
     ids: list[str] = []
     rows: list[dict] = []
     stamps: list[pd.Timestamp] = []

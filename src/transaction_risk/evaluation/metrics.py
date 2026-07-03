@@ -75,21 +75,21 @@ def capacity_threshold(scores, days: float, alerts_per_day: int) -> float:
     return float(ordered[index])
 
 
-def daily_top_k(frame: pd.DataFrame, k: int) -> dict:
-    """Review the ``k`` highest scores of each completed day.
+def top_k_per_period(frame: pd.DataFrame, k: int) -> dict:
+    """Review the ``k`` highest scores of each completed period (a day by default).
 
-    This is an offline prioritisation measure: it needs the whole day's scores, so it is not a
-    real-time alerting rule. ``frame`` needs transaction_id, day, score and label.
+    This is an offline prioritisation measure: it needs the whole period's scores, so it is not a
+    real-time alerting rule. ``frame`` needs transaction_id, period, score and label.
     """
     ranked = frame.sort_values(
-        ["day", "score", "transaction_id"], ascending=[True, False, True], kind="mergesort"
+        ["period", "score", "transaction_id"], ascending=[True, False, True], kind="mergesort"
     )
-    reviewed = ranked.groupby("day", sort=False).head(k)
+    reviewed = ranked.groupby("period", sort=False).head(k)
     tp = int(reviewed["label"].sum())
     positives = int(frame["label"].sum())
     return {
         "k": k,
-        "days": int(frame["day"].nunique()),
+        "periods": int(frame["period"].nunique()),
         "reviewed": int(len(reviewed)),
         "true_positives": tp,
         "precision": tp / len(reviewed) if len(reviewed) else None,
@@ -120,41 +120,51 @@ def calibration_bins(labels, probabilities, edges=(0, 0.01, 0.02, 0.05, 0.1, 0.2
     return bins
 
 
-def day_bootstrap(
-    frame: pd.DataFrame, score_columns: list[str], resamples: int = 500, seed: int = 0
-) -> dict:
-    """95% intervals for average precision by resampling whole days with replacement.
+# Below this many resampling blocks an interval would be meaningless and is not reported.
+MIN_BOOTSTRAP_BLOCKS = 5
 
-    Days are the resampling unit because events within a day (and an episode) are dependent. For two
-    score columns the interval of the paired difference (second minus first) is also returned.
+
+def block_bootstrap(
+    frame: pd.DataFrame,
+    score_columns: list[str],
+    resamples: int = 500,
+    seed: int = 0,
+    period_hours: int = 24,
+) -> dict:
+    """95% intervals for average precision by resampling whole periods with replacement.
+
+    Periods are the resampling unit because events close in time (and within an episode) are
+    dependent. Intervals are also given for every paired difference ``later minus earlier``.
     """
     rng = np.random.default_rng(seed)
-    groups = [g for _, g in frame.groupby("day", sort=True)]
+    groups = [g for _, g in frame.groupby("period", sort=True)]
+    pairs = [(a, b) for i, a in enumerate(score_columns) for b in score_columns[i + 1 :]]
     samples: dict[str, list[float]] = {c: [] for c in score_columns}
-    differences: list[float] = []
-    for _ in range(resamples):
+    differences: dict[tuple[str, str], list[float]] = {pair: [] for pair in pairs}
+    enough = len(groups) >= MIN_BOOTSTRAP_BLOCKS
+    for _ in range(resamples if enough else 0):
         chosen = rng.integers(0, len(groups), len(groups))
         sample = pd.concat([groups[i] for i in chosen], ignore_index=True)
-        values = [average_precision(sample["label"], sample[c]) for c in score_columns]
-        if any(v is None for v in values):
+        values = {c: average_precision(sample["label"], sample[c]) for c in score_columns}
+        if any(v is None for v in values.values()):
             continue
-        for column, value in zip(score_columns, values, strict=True):
+        for column, value in values.items():
             samples[column].append(value)
-        if len(values) == 2:
-            differences.append(values[1] - values[0])
+        for a, b in pairs:
+            differences[(a, b)].append(values[b] - values[a])
 
     def interval(values: list[float]) -> list[float] | None:
         if not values:
             return None
         return [float(np.quantile(values, 0.025)), float(np.quantile(values, 0.975))]
 
-    result = {
-        "method": "percentile bootstrap over whole calendar days",
+    block = "calendar days" if period_hours == 24 else f"{period_hours}-hour periods"
+    return {
+        "method": f"percentile bootstrap over whole {block}",
         "resamples": resamples,
         "blocks": len(groups),
         "seed": seed,
+        "note": None if enough else f"fewer than {MIN_BOOTSTRAP_BLOCKS} blocks: no intervals",
         "average_precision_95": {c: interval(v) for c, v in samples.items()},
+        "differences_95": {f"{b} minus {a}": interval(v) for (a, b), v in differences.items()},
     }
-    if len(score_columns) == 2:
-        result["difference_95"] = interval(differences)
-    return result

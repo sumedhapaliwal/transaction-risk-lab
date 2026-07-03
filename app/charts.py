@@ -6,11 +6,14 @@ import networkx as nx
 import pandas as pd
 import plotly.graph_objects as go
 
+from transaction_risk.data.contracts import minor_units
+
 BLUE = "#2a78d6"
 ORANGE = "#eb6834"
 MUTED = "#8a8984"
 GRID = "#e6e5e0"
-SERIES = {"tabular": BLUE, "graph": ORANGE}
+VIOLET = "#4a3aa7"
+SERIES = {"rules": VIOLET, "tabular": BLUE, "graph": ORANGE}
 
 
 def _style(figure: go.Figure, height: int = 360, **layout) -> go.Figure:
@@ -64,12 +67,17 @@ def network(
             arrowcolor=color,
             text="",
         )
-        total = sum(r.amount_minor for r in rows) / 100
+        totals: dict[str, float] = {}
+        for r in rows:
+            totals[r.currency] = totals.get(r.currency, 0) + r.amount_minor / minor_units(
+                r.currency
+            )
+        total = ", ".join(f"{value:,.2f} {code}" for code, value in sorted(totals.items()))
         latest = max(r.timestamp for r in rows)
         hover_x.append(x0 + 0.55 * (x1 - x0))
         hover_y.append(y0 + 0.55 * (y1 - y0))
         hover_text.append(
-            f"{source} to {destination}<br>{len(rows)} transfer(s), {total:,.2f} USD<br>"
+            f"{source} to {destination}<br>{len(rows)} transfer(s), {total}<br>"
             f"latest {latest:%Y-%m-%d %H:%M}" + (f"<br>{highlight_label}" if marked else "")
         )
         hover_color.append(color)
@@ -131,12 +139,16 @@ def timeline(rows: pd.DataFrame, account: str, highlight: str | None) -> go.Figu
                         "width": [2.5 if t == highlight else 0 for t in part["transaction_id"]],
                     },
                 },
-                customdata=part[["counterparty", "transaction_id"]],
-                hovertemplate="%{x|%Y-%m-%d %H:%M}<br>%{y:,.2f} USD<br>"
+                customdata=part[["counterparty", "transaction_id", "currency"]],
+                hovertemplate="%{x|%Y-%m-%d %H:%M}<br>%{y:,.2f} %{customdata[2]}<br>"
                 "%{customdata[0]} (%{customdata[1]})<extra></extra>",
             )
         )
-    figure.update_yaxes(title="USD (in above zero, out below)", zeroline=True, zerolinecolor=MUTED)
+    currencies = sorted(rows["currency"].unique())
+    unit = currencies[0] if len(currencies) == 1 else "mixed currencies, not comparable"
+    figure.update_yaxes(
+        title=f"{unit} (in above zero, out below)", zeroline=True, zerolinecolor=MUTED
+    )
     return _style(figure, height=320, title={"text": f"Account {account}", "font": {"size": 14}})
 
 
@@ -161,7 +173,7 @@ def pr_curves(models: dict) -> go.Figure:
 def top_k(models: dict, measure: str) -> go.Figure:
     figure = go.Figure()
     for name, entry in models.items():
-        rows = entry["test"]["daily_top_k"]
+        rows = entry["test"]["top_k_per_period"]
         figure.add_trace(
             go.Bar(
                 x=[f"K={r['k']}" for r in rows],

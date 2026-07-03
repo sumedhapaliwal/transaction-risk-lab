@@ -1,5 +1,7 @@
 """Temporal correctness of historical features."""
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -121,3 +123,27 @@ def test_build_features_accepts_unsorted_input():
     table = build_features(frame(events))
     assert list(table["transaction_id"]) == ["T0", "T1"]
     assert list(validate_transactions(frame(events))["transaction_id"]) == ["T0", "T1"]
+
+
+def test_amounts_in_different_currencies_are_never_added():
+    state = HistoryState()
+    state.update(tx(0, "X", "A", 0, amount=5000))
+    euro = replace(tx(1, "Y", "A", 1, amount=7000), currency="EUR")
+    state.update(euro)
+    values = state.features(tx(2, "A", "B", 2, amount=2500))
+    assert values["src_in_count_7d"] == 2
+    assert values["src_unique_in_2d"] == 2
+    assert values["src_in_sum_2d"] == 50.0
+    assert values["src_inflow_to_amount_2d"] == 2.0
+    bitcoin = replace(tx(3, "A", "B", 3, amount=150_000_000), currency="BTC")
+    assert state.features(bitcoin)["amount"] == 1.5
+    assert state.features(bitcoin)["src_in_sum_2d"] == 0.0
+
+
+def test_history_per_account_is_capped():
+    state = HistoryState(max_events=3)
+    for i in range(10):
+        state.update(tx(i, "A", f"B{i}", i))
+    values = state.features(tx(99, "A", "Z", 20))
+    assert values["src_out_count_30d"] == 3
+    assert values["src_unique_out_30d"] == 3

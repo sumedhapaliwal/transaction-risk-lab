@@ -4,7 +4,12 @@ Rule: features for an event are computed from events with a strictly earlier tim
 sharing a timestamp are scored against the same preceding state, and only then added to it.
 
 State is bounded: per-account events and the IDs used to ignore redelivered events are retained
-only for the longest window (30 days). A redelivery older than that is refused as out of order.
+only for the longest window (30 days), and each account keeps at most ``max_events`` transfers in
+each direction, so counts for very busy accounts saturate at that limit. A redelivery older than the
+window is refused as out of order.
+
+Amounts in different currencies are never added together: monetary aggregates include only history
+in the currency of the event being scored. Counts and relationship features include all currencies.
 Labels never enter this module.
 """
 
@@ -16,15 +21,24 @@ from collections.abc import Iterable
 
 import pandas as pd
 
-from ..data.contracts import PAYMENT_TYPES, Transaction, validate_transactions
+from ..data.contracts import (
+    CURRENCIES,
+    PAYMENT_TYPES,
+    Transaction,
+    minor_units,
+    validate_transactions,
+)
 
-FEATURE_SCHEMA_VERSION = "f1"
+FEATURE_SCHEMA_VERSION = "f2"
 
 DAY = 86_400
 MAX_WINDOW = 30 * DAY
 CYCLE_WINDOW = 7 * DAY
 # Upper bound on neighbours expanded per node in multi-hop searches.
 FANOUT_CAP = 40
+MAX_EVENTS_PER_ACCOUNT = 1000
+# Recorded for every event; a model uses it only when the training data has several currencies.
+CURRENCY_FEATURE = "currency_code"
 
 # Attributes of the event and aggregates of each endpoint's own account history.
 TABULAR_FEATURES = (
@@ -73,12 +87,15 @@ GRAPH_FEATURES = (
 )
 
 
+Event = tuple[int, str, int, str]  # time, counterparty, amount in minor units, currency
+
+
 class _Account:
     __slots__ = ("out", "inn", "last_seen")
 
-    def __init__(self) -> None:
-        self.out: deque[tuple[int, str, int]] = deque()
-        self.inn: deque[tuple[int, str, int]] = deque()
+    def __init__(self, max_events: int = MAX_EVENTS_PER_ACCOUNT) -> None:
+        self.out: deque[Event] = deque(maxlen=max_events)
+        self.inn: deque[Event] = deque(maxlen=max_events)
         self.last_seen: int | None = None
 
     def prune(self, now: int) -> None:
@@ -88,12 +105,17 @@ class _Account:
                 events.popleft()
 
 
-def _within(events: Iterable[tuple[int, str, int]], since: int) -> list[tuple[int, str, int]]:
+def _within(events: Iterable[Event], since: int) -> list[Event]:
     return [e for e in events if e[0] >= since]
 
 
-def _parties(events: Iterable[tuple[int, str, int]], since: int) -> set[str]:
+def _parties(events: Iterable[Event], since: int) -> set[str]:
     return {e[1] for e in events if e[0] >= since}
+
+
+def _total(events: Iterable[Event], since: int, currency: str) -> float:
+    """Sum of amounts in ``currency`` since a time, in whole units."""
+    return sum(e[2] for e in events if e[0] >= since and e[3] == currency) / minor_units(currency)
 
 
 def epoch_seconds(stamp: pd.Timestamp) -> int:
@@ -103,8 +125,8 @@ def epoch_seconds(stamp: pd.Timestamp) -> int:
 class HistoryState:
     """Rolling account history. Feed events in non-decreasing timestamp order."""
 
-    def __init__(self) -> None:
-        self._accounts: defaultdict[str, _Account] = defaultdict(_Account)
+    def __init__(self, max_events: int = MAX_EVENTS_PER_ACCOUNT) -> None:
+        self._accounts: defaultdict[str, _Account] = defaultdict(lambda: _Account(max_events))
         self._applied: set[str] = set()
         self._applied_order: deque[tuple[int, str]] = deque()
         self._clock = 0
@@ -128,13 +150,14 @@ class HistoryState:
         source, destination = tx.source_account, tx.destination_account
         src = self._account(source, now)
         dst = self._account(destination, now)
-        amount = tx.amount_minor / 100.0
+        currency = tx.currency
+        amount = tx.amount_minor / minor_units(currency)
 
         d1, d2, d7, d30 = now - DAY, now - 2 * DAY, now - CYCLE_WINDOW, now - MAX_WINDOW
         src_out_30 = _within(src.out, d30)
-        src_in_2 = _within(src.inn, d2)
-        src_in_sum = sum(e[2] for e in src_in_2) / 100.0
-        mean_out = sum(e[2] for e in src_out_30) / len(src_out_30) / 100.0 if src_out_30 else None
+        src_in_sum = _total(src.inn, d2, currency)
+        same = sum(1 for e in src_out_30 if e[3] == currency)
+        mean_out = _total(src_out_30, d30, currency) / same if same else None
 
         values: dict[str, float] = {
             "amount": amount,
@@ -142,10 +165,11 @@ class HistoryState:
             "hour": float(tx.timestamp.hour),
             "day_of_week": float(tx.timestamp.day_of_week),
             "payment_type_code": float(PAYMENT_TYPES.index(tx.payment_type)),
+            CURRENCY_FEATURE: float(CURRENCIES.index(currency)),
             "src_out_count_1d": len(_within(src.out, d1)),
             "src_out_count_7d": len(_within(src.out, d7)),
             "src_out_count_30d": len(src_out_30),
-            "src_out_sum_7d": sum(e[2] for e in _within(src.out, d7)) / 100.0,
+            "src_out_sum_7d": _total(src.out, d7, currency),
             "src_in_count_7d": len(_within(src.inn, d7)),
             "src_in_sum_2d": src_in_sum,
             "src_inflow_to_amount_2d": src_in_sum / amount,
@@ -158,9 +182,9 @@ class HistoryState:
             "dst_in_count_1d": len(_within(dst.inn, d1)),
             "dst_in_count_7d": len(_within(dst.inn, d7)),
             "dst_in_count_30d": len(_within(dst.inn, d30)),
-            "dst_in_sum_7d": sum(e[2] for e in _within(dst.inn, d7)) / 100.0,
+            "dst_in_sum_7d": _total(dst.inn, d7, currency),
             "dst_out_count_7d": len(_within(dst.out, d7)),
-            "dst_out_sum_2d": sum(e[2] for e in _within(dst.out, d2)) / 100.0,
+            "dst_out_sum_2d": _total(dst.out, d2, currency),
             "dst_seconds_since_activity": math.nan
             if dst.last_seen is None
             else now - dst.last_seen,
@@ -233,8 +257,8 @@ class HistoryState:
             self._applied.discard(self._applied_order.popleft()[1])
         source = self._accounts[tx.source_account]
         destination = self._accounts[tx.destination_account]
-        source.out.append((now, tx.destination_account, tx.amount_minor))
-        destination.inn.append((now, tx.source_account, tx.amount_minor))
+        source.out.append((now, tx.destination_account, tx.amount_minor, tx.currency))
+        destination.inn.append((now, tx.source_account, tx.amount_minor, tx.currency))
         source.last_seen = destination.last_seen = now
         return True
 
@@ -260,13 +284,15 @@ def iter_batches(transactions: pd.DataFrame) -> Iterable[list[Transaction]]:
         yield batch
 
 
-def build_features(transactions: pd.DataFrame) -> pd.DataFrame:
+def build_features(
+    transactions: pd.DataFrame, max_events: int = MAX_EVENTS_PER_ACCOUNT
+) -> pd.DataFrame:
     """Feature table for every transaction, computed causally in event-time order."""
     ordered = validate_transactions(transactions)
-    state = HistoryState()
+    state = HistoryState(max_events)
     rows: list[dict] = []
     for batch in iter_batches(ordered):
         for tx, values in zip(batch, state.score_batch(batch), strict=True):
             rows.append({"transaction_id": tx.transaction_id, "as_of": tx.timestamp, **values})
-    columns = ["transaction_id", "as_of", *TABULAR_FEATURES, *GRAPH_FEATURES]
+    columns = ["transaction_id", "as_of", *TABULAR_FEATURES, *GRAPH_FEATURES, CURRENCY_FEATURE]
     return pd.DataFrame(rows, columns=columns)

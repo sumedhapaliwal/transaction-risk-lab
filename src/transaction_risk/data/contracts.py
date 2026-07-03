@@ -10,7 +10,32 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-PAYMENT_TYPES = ("ach", "card", "instant", "wire")
+# Order is part of the feature schema: append only.
+PAYMENT_TYPES = ("ach", "card", "instant", "wire", "cash", "cheque", "bitcoin", "reinvestment")
+CURRENCIES = (
+    "USD",
+    "EUR",
+    "BTC",
+    "CNY",
+    "JPY",
+    "INR",
+    "RUB",
+    "GBP",
+    "AUD",
+    "CAD",
+    "CHF",
+    "MXN",
+    "ILS",
+    "BRL",
+    "SAR",
+)
+# Stored minor units per whole unit of currency; currencies not listed use 100.
+MINOR_UNITS = {"BTC": 100_000_000}
+
+
+def minor_units(currency: str) -> int:
+    return MINOR_UNITS.get(currency, 100)
+
 
 TRANSACTION_COLUMNS = (
     "transaction_id",
@@ -96,8 +121,9 @@ def validate_transactions(frame: pd.DataFrame) -> pd.DataFrame:
     unknown = sorted(set(out["payment_type"]) - set(PAYMENT_TYPES))
     if unknown:
         raise DataValidationError(f"unknown payment types: {unknown}")
-    if out["currency"].nunique() > 1:
-        raise DataValidationError("mixed currencies are not supported without a conversion source")
+    unknown = sorted(set(out["currency"]) - set(CURRENCIES))
+    if unknown:
+        raise DataValidationError(f"unknown currencies: {unknown}")
     out = out.drop_duplicates()
     repeated = out.loc[out["transaction_id"].duplicated(), "transaction_id"]
     if not repeated.empty:
