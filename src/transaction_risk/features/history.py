@@ -157,7 +157,8 @@ class HistoryState:
         src_out_30 = _within(src.out, d30)
         src_in_sum = _total(src.inn, d2, currency)
         same = sum(1 for e in src_out_30 if e[3] == currency)
-        mean_out = _total(src_out_30, d30, currency) / same if same else None
+        total_out = sum(e[2] for e in src_out_30 if e[3] == currency)
+        mean_out = total_out / same / minor_units(currency) if same else None
 
         values: dict[str, float] = {
             "amount": amount,
