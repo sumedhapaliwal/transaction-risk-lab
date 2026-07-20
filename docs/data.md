@@ -40,8 +40,40 @@ assumptions, not measurements. A model that scores well here has learned this ge
 here indicates performance on real payments, card fraud, credit risk or money laundering in
 practice.
 
-## External data
+## IBM AML import
 
-No external dataset is downloaded or imported by the current release. The IBM AML synthetic data
-(see [references](references.md)) is distributed under CDLA-Sharing-1.0, separately from the
-licence of the repository that describes it.
+The project does not download or redistribute IBM's data. IBM's AML transactions are themselves
+synthetic. IBM describes the data as released under CDLA-Sharing-1.0, separately from the licence
+of its repository ([references](references.md)). Obtain a `*_Trans.csv` file under those terms and
+import it with `transaction-risk import-ibm --source <file>`. Files under `data/raw/` and
+`artifacts/` are ignored by Git.
+
+**Status: not yet run on IBM data.** The expected header and timestamp format follow IBM's public
+preprocessing script; the currency and payment-format names the importer recognises have not been
+checked against the files. Unrecognised values are rejected with a reason, so check
+`import_report.json` after the first import.
+
+| Source column | Becomes |
+| --- | --- |
+| Timestamp (`YYYY/MM/DD HH:MM`, read as UTC) | `timestamp` |
+| From Bank + first Account | `source_account` as `bank:account`, text, leading zeros kept |
+| To Bank + second Account | `destination_account` |
+| Amount Paid, Payment Currency | `amount_minor`, `currency` (8 decimals for Bitcoin, else 2) |
+| Payment Format | `payment_type` |
+| Is Laundering | `is_suspicious` |
+
+Amount Received and Receiving Currency are not used.
+
+- **Window.** The first `max_events` events from `start` form one contiguous window, including
+  every event that shares its last timestamp. Prevalence in the window and in the whole file are
+  both reported, with per-day counts.
+- **Identifiers.** The file has none, so `transaction_id` is the data row number.
+- **Rejected rows** are counted by reason; up to 10,000 are listed in `rejected.csv`.
+- **Identical rows** may be separate transfers. They are kept and counted unless
+  `drop_identical = true`.
+- **Label timing** is an assumption: each label becomes available a random, seeded number of hours
+  after its event (`label_delay_min_hours` to `label_delay_max_hours`).
+- **No pattern truth** is imported, so there are no per-pattern slices.
+
+The window may cover only a short time. Check `span_hours` in the report: top-K periods, label
+delay and split shares must make sense for it, and intervals need at least five test periods.

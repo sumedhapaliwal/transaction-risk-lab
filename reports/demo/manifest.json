@@ -1,17 +1,14 @@
 {
-  "created_utc": "2026-12-27T06:31:00+00:00",
-  "code_revision": "043b7ebb383f12a195b5a67f81fc72e170c112a7",
+  "created_utc": "2026-12-27T06:48:34+00:00",
+  "code_revision": "f3990f612574b414191754180dc16321b297c1af",
+  "dataset": {
+    "id": "synthetic-v1-seed7",
+    "kind": "synthetic",
+    "seed": 7
+  },
   "source_sha256": "3da9726bdd8638e4fd49055fa816e9254aeda3abeb0f9ef4d8fb7e77dff08f8d",
   "seed": 7,
-  "feature_schema": "f1",
-  "model_hyperparameters": {
-    "max_iter": 250,
-    "learning_rate": 0.04,
-    "max_leaf_nodes": 15,
-    "min_samples_leaf": 40,
-    "l2_regularization": 1.0,
-    "early_stopping": false
-  },
+  "feature_schema": "f2",
   "split_boundaries": {
     "warmup": [
       "2025-01-01T00:00:00+00:00",
@@ -68,8 +65,22 @@
         30
       ],
       "bootstrap_resamples": 500,
-      "latency_events": 500
+      "latency_events": 500,
+      "period_hours": 24
+    },
+    "models": {
+      "candidates": 1,
+      "history_max_events": 1000
     }
+  },
+  "resources": {
+    "events": 22840,
+    "seconds": {
+      "features": 2.213,
+      "fit_and_select": 1.166,
+      "predict": 0.128
+    },
+    "peak_process_memory_mb": 242.9
   },
   "dependencies": {
     "python": "3.12.13",
@@ -89,14 +100,18 @@
   },
   "outputs": [
     "config.json",
+    "dataset.json",
     "features.csv",
     "manifest.json",
     "metrics.json",
     "model_graph.joblib",
+    "model_rules.joblib",
     "model_tabular.joblib",
     "outcomes.csv",
     "predictions.csv",
+    "resources.json",
     "selection.json",
+    "splits.json",
     "transactions.csv",
     "truth.csv"
   ]

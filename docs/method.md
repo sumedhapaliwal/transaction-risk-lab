@@ -16,34 +16,52 @@ that preceded them, and only then added to it. Training and replay call the same
 Missing history is encoded as NaN, which the estimator handles natively, with `src_is_new` and
 `dst_is_new` indicators.
 
+Amounts in different currencies are never added: monetary sums, means and ratios use only history
+in the current event's currency, while counts and relationship features use all of it. A
+currency code is a model input only when the training data holds more than one currency. Each
+account keeps at most 1,000 transfers per direction within 30 days (`history_max_events`), so
+counts for very busy accounts saturate. The demo data does not reach that limit.
+
 ## Splits and label timing
+
+For the demo run (imported data uses shares of the events in time order instead):
 
 | Window | Days (of 90) | Used for | Labels used |
 | --- | --- | --- | --- |
 | warm-up | 0 to 6 | history only | none |
 | train | 7 to 53 | fit the estimators | available by day 54 |
-| calibration | 54 to 62 | Platt scaling | available by day 72 |
+| calibration | 54 to 62 | model selection, Platt scaling | available by day 72 |
 | threshold | 63 to 71 | choose alert thresholds | available by day 72 |
 | test | 72 to 89 | reporting only | all, retrospectively |
 
-Events whose labels were not yet available are left out of that step and counted in
-`selection.json`. An episode may straddle two windows, as it would in live monitoring.
+The resolved timestamps are saved in `splits.json`. Events whose labels were not yet available are
+left out of that step and counted in `selection.json`. An episode may straddle two windows, as it would in live monitoring.
 
 ## Models and operating points
 
-Both models are scikit-learn `HistGradientBoostingClassifier` with identical fixed
-hyperparameters and seed. No hyperparameter search is run, and only one estimator family is tried.
+Both boosted models are scikit-learn `HistGradientBoostingClassifier` with the same seed and the
+same predeclared list of hyperparameter candidates (in `models/baselines.py`). A run tries the
+first `models.candidates` of them and keeps the one with the highest average precision on the
+calibration window. The demo tries one; `configs/ibm.toml` tries three. Calibration then uses the
+same window, so calibration-window figures are optimistic; test data plays no part.
+
+The rule baseline (`models/rules.py`) scores the share of six fixed rules that fire: pass-through
+of recent inflow, fan-in to either party, a short path back to the source, an unusual amount, and a
+large first payment to a new counterparty. Nothing in it is fitted or tuned apart from the same
+probability calibration, which does not change its ranking. The rules were written by someone who
+knows the generator.
 
 - **Best F1**: the threshold with the highest F1 on labelled events in the threshold window.
 - **Review capacity**: the threshold that would have raised about 15 alerts a day in that window.
   It is a fixed score threshold, so the number raised on later days varies.
 
-Daily top-K ranks a completed day. It is an offline prioritisation measure, not a live rule.
+Top-K ranks a completed period (a day by default). It is an offline prioritisation measure, not a
+live rule.
 
 ## Uncertainty
 
-Intervals resample whole calendar days with replacement (percentile method, paired across the two
-models). With 18 test days and a few dozen episodes the intervals are wide, and dependence between
+Intervals resample whole periods (days by default) with replacement (percentile method, paired
+across models). No interval is reported from fewer than five periods. With 18 test days and a few dozen episodes the intervals are wide, and dependence between
 neighbouring days is not modelled. One generator seed is evaluated, so the comparison says nothing
 about variation between generated datasets.
 

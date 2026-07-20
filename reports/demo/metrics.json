@@ -5,45 +5,46 @@
     "seed": 7,
     "events": 22840,
     "positives": 547,
-    "accounts": 1025
+    "accounts": 1025,
+    "currencies": 1
   },
   "splits": [
     {
       "split": "warmup",
-      "from": "2025-01-01",
-      "to_exclusive": "2025-01-08",
+      "from": "2025-01-01T00:00:00+00:00",
+      "to_exclusive": "2025-01-08T00:00:00+00:00",
       "events": 1642,
       "positives": 44,
       "prevalence": 0.02679658952496955
     },
     {
       "split": "train",
-      "from": "2025-01-08",
-      "to_exclusive": "2025-02-24",
+      "from": "2025-01-08T00:00:00+00:00",
+      "to_exclusive": "2025-02-24T00:00:00+00:00",
       "events": 11760,
       "positives": 300,
       "prevalence": 0.025510204081632654
     },
     {
       "split": "calibration",
-      "from": "2025-02-24",
-      "to_exclusive": "2025-03-05",
+      "from": "2025-02-24T00:00:00+00:00",
+      "to_exclusive": "2025-03-05T00:00:00+00:00",
       "events": 2246,
       "positives": 62,
       "prevalence": 0.027604630454140695
     },
     {
       "split": "threshold",
-      "from": "2025-03-05",
-      "to_exclusive": "2025-03-14",
+      "from": "2025-03-05T00:00:00+00:00",
+      "to_exclusive": "2025-03-14T00:00:00+00:00",
       "events": 2355,
       "positives": 47,
       "prevalence": 0.019957537154989383
     },
     {
       "split": "test",
-      "from": "2025-03-14",
-      "to_exclusive": "2025-04-01",
+      "from": "2025-03-14T00:00:00+00:00",
+      "to_exclusive": "2025-04-01T00:00:00+00:00",
       "events": 4837,
       "positives": 94,
       "prevalence": 0.019433533181724208
@@ -67,7 +68,57 @@
         "excluded_label_not_yet_available": 1033
       }
     },
+    "selection_rule": "highest average precision on the calibration window",
+    "model_selection": {
+      "rules": {
+        "rules": {
+          "pass_through": "0.8 <= src_inflow_to_amount_2d <= 1.25",
+          "fan_in_to_destination": "dst_unique_in_2d >= 3",
+          "fan_in_to_source": "src_unique_in_2d >= 3",
+          "returning_path": "paths_dst_to_src_2hop_7d + paths_dst_to_src_3hop_7d >= 1",
+          "unusual_amount": "amount_to_src_mean >= 3",
+          "large_to_new_counterparty": "is_new_pair == 1 and amount_to_src_mean >= 1.5"
+        },
+        "tuned": false
+      },
+      "tabular": {
+        "candidates": [
+          {
+            "params": {
+              "max_iter": 250,
+              "learning_rate": 0.04,
+              "max_leaf_nodes": 15,
+              "min_samples_leaf": 40,
+              "l2_regularization": 1.0,
+              "early_stopping": false
+            },
+            "validation_average_precision": 0.617372174739196
+          }
+        ],
+        "chosen": 0
+      },
+      "graph": {
+        "candidates": [
+          {
+            "params": {
+              "max_iter": 250,
+              "learning_rate": 0.04,
+              "max_leaf_nodes": 15,
+              "min_samples_leaf": 40,
+              "l2_regularization": 1.0,
+              "early_stopping": false
+            },
+            "validation_average_precision": 0.6363104623602123
+          }
+        ],
+        "chosen": 0
+      }
+    },
     "operating_points": {
+      "rules": {
+        "f1": 0.06258414789593976,
+        "capacity": 0.05656014620959734
+      },
       "tabular": {
         "f1": 0.33505689382745596,
         "capacity": 0.09806654687395064
@@ -79,9 +130,191 @@
     }
   },
   "average_precision_definition": "sklearn average_precision_score (step-wise, not trapezoidal)",
+  "period_hours": 24,
   "models": {
+    "rules": {
+      "model_version": "rules-2f0ee93a42",
+      "features": 7,
+      "test": {
+        "average_precision": 0.14767036591089575,
+        "brier": 0.018623679355101747,
+        "operating_points": {
+          "f1": {
+            "threshold": 0.06258414789593976,
+            "alerts": 121,
+            "true_positives": 33,
+            "false_alerts": 88,
+            "precision": 0.2727272727272727,
+            "recall": 0.35106382978723405
+          },
+          "capacity": {
+            "threshold": 0.05656014620959734,
+            "alerts": 546,
+            "true_positives": 67,
+            "false_alerts": 479,
+            "precision": 0.1227106227106227,
+            "recall": 0.7127659574468085
+          }
+        },
+        "top_k_per_period": [
+          {
+            "k": 5,
+            "periods": 18,
+            "reviewed": 90,
+            "true_positives": 21,
+            "precision": 0.23333333333333334,
+            "recall": 0.22340425531914893
+          },
+          {
+            "k": 10,
+            "periods": 18,
+            "reviewed": 180,
+            "true_positives": 37,
+            "precision": 0.20555555555555555,
+            "recall": 0.39361702127659576
+          },
+          {
+            "k": 15,
+            "periods": 18,
+            "reviewed": 270,
+            "true_positives": 44,
+            "precision": 0.16296296296296298,
+            "recall": 0.46808510638297873
+          },
+          {
+            "k": 30,
+            "periods": 18,
+            "reviewed": 540,
+            "true_positives": 64,
+            "precision": 0.11851851851851852,
+            "recall": 0.6808510638297872
+          }
+        ],
+        "calibration": [
+          {
+            "from": 0.0,
+            "to": 0.01,
+            "count": 2588,
+            "mean_predicted": 0.0054374424394476205,
+            "observed_rate": 0.0030911901081916537
+          },
+          {
+            "from": 0.02,
+            "to": 0.05,
+            "count": 1703,
+            "mean_predicted": 0.04943092009513905,
+            "observed_rate": 0.011156782149148562
+          },
+          {
+            "from": 0.05,
+            "to": 0.1,
+            "count": 546,
+            "mean_predicted": 0.05816754070336251,
+            "observed_rate": 0.1227106227106227
+          }
+        ],
+        "pr_curve": [
+          {
+            "recall": 1.0,
+            "precision": 0.019433533181724208
+          },
+          {
+            "recall": 0.9148936170212766,
+            "precision": 0.03823921742996887
+          },
+          {
+            "recall": 0.7127659574468085,
+            "precision": 0.1227106227106227
+          },
+          {
+            "recall": 0.35106382978723405,
+            "precision": 0.2727272727272727
+          },
+          {
+            "recall": 0.05319148936170213,
+            "precision": 0.23809523809523808
+          },
+          {
+            "recall": 0.0,
+            "precision": 0.0
+          },
+          {
+            "recall": 0.0,
+            "precision": 1.0
+          }
+        ],
+        "account_slices": [
+          {
+            "slice": "source account has no history",
+            "events": 9,
+            "positives": 0,
+            "average_precision": null,
+            "recall_at_f1_threshold": null
+          },
+          {
+            "slice": "source account has history",
+            "events": 4828,
+            "positives": 94,
+            "average_precision": 0.14768377298020388,
+            "recall_at_f1_threshold": 0.35106382978723405
+          }
+        ],
+        "pattern_slices": [
+          {
+            "pattern": "gather_scatter",
+            "positives": 26,
+            "recall_at_f1_threshold": 0.4230769230769231,
+            "episodes": 4,
+            "episodes_with_an_alert": 4
+          },
+          {
+            "pattern": "scatter_gather",
+            "positives": 36,
+            "recall_at_f1_threshold": 0.25,
+            "episodes": 4,
+            "episodes_with_an_alert": 3
+          },
+          {
+            "pattern": "cycle",
+            "positives": 15,
+            "recall_at_f1_threshold": 0.5333333333333333,
+            "episodes": 4,
+            "episodes_with_an_alert": 4
+          },
+          {
+            "pattern": "chain",
+            "positives": 17,
+            "recall_at_f1_threshold": 0.29411764705882354,
+            "episodes": 4,
+            "episodes_with_an_alert": 2
+          }
+        ],
+        "false_alerts_by_benign_pattern": {
+          "family_split": {
+            "events": 78,
+            "false_alerts": 13
+          },
+          "group_collection": {
+            "events": 171,
+            "false_alerts": 24
+          },
+          "payroll": {
+            "events": 816,
+            "false_alerts": 0
+          },
+          "settle_up": {
+            "events": 39,
+            "false_alerts": 5
+          },
+          "settlement": {
+            "events": 203,
+            "false_alerts": 18
+          }
+        }
+      }
+    },
     "tabular": {
-      "model_version": "tabular-d11867f4b4",
+      "model_version": "tabular-13790b039c",
       "features": 24,
       "test": {
         "average_precision": 0.550517464093228,
@@ -104,10 +337,10 @@
             "recall": 0.7872340425531915
           }
         },
-        "daily_top_k": [
+        "top_k_per_period": [
           {
             "k": 5,
-            "days": 18,
+            "periods": 18,
             "reviewed": 90,
             "true_positives": 40,
             "precision": 0.4444444444444444,
@@ -115,7 +348,7 @@
           },
           {
             "k": 10,
-            "days": 18,
+            "periods": 18,
             "reviewed": 180,
             "true_positives": 63,
             "precision": 0.35,
@@ -123,7 +356,7 @@
           },
           {
             "k": 15,
-            "days": 18,
+            "periods": 18,
             "reviewed": 270,
             "true_positives": 71,
             "precision": 0.26296296296296295,
@@ -131,7 +364,7 @@
           },
           {
             "k": 30,
-            "days": 18,
+            "periods": 18,
             "reviewed": 540,
             "true_positives": 88,
             "precision": 0.16296296296296298,
@@ -881,7 +1114,7 @@
       }
     },
     "graph": {
-      "model_version": "graph-9fe0373567",
+      "model_version": "graph-f78b1a7973",
       "features": 38,
       "test": {
         "average_precision": 0.6232642787980115,
@@ -904,10 +1137,10 @@
             "recall": 0.8085106382978723
           }
         },
-        "daily_top_k": [
+        "top_k_per_period": [
           {
             "k": 5,
-            "days": 18,
+            "periods": 18,
             "reviewed": 90,
             "true_positives": 49,
             "precision": 0.5444444444444444,
@@ -915,7 +1148,7 @@
           },
           {
             "k": 10,
-            "days": 18,
+            "periods": 18,
             "reviewed": 180,
             "true_positives": 65,
             "precision": 0.3611111111111111,
@@ -923,7 +1156,7 @@
           },
           {
             "k": 15,
-            "days": 18,
+            "periods": 18,
             "reviewed": 270,
             "true_positives": 74,
             "precision": 0.2740740740740741,
@@ -931,7 +1164,7 @@
           },
           {
             "k": 30,
-            "days": 18,
+            "periods": 18,
             "reviewed": 540,
             "true_positives": 92,
             "precision": 0.17037037037037037,
@@ -1658,7 +1891,12 @@
     "resamples": 500,
     "blocks": 18,
     "seed": 7,
+    "note": null,
     "average_precision_95": {
+      "rules": [
+        0.0971110018213885,
+        0.2149336878439465
+      ],
       "tabular": [
         0.44256406585239655,
         0.6543820960188649
@@ -1668,26 +1906,42 @@
         0.7370011124774524
       ]
     },
-    "difference_95": [
-      0.027199521694778055,
-      0.10570528387806806
-    ]
+    "differences_95": {
+      "tabular minus rules": [
+        0.3248926999180596,
+        0.4824101224787139
+      ],
+      "graph minus rules": [
+        0.37710561401134296,
+        0.5693214928311887
+      ],
+      "graph minus tabular": [
+        0.027199521694778055,
+        0.10570528387806806
+      ]
+    }
   },
   "latency": {
-    "scope": "computing the full feature set (tabular and graph, for either model) plus one calibrated model call, in process",
+    "scope": "computing the full feature set (the same for every model) plus one calibrated model call, in process",
     "batch_size": 1,
     "warmup_events": 50,
+    "rules": {
+      "events": 500,
+      "p50_ms": 1.063,
+      "p95_ms": 1.504,
+      "events_per_second": 918.9
+    },
     "tabular": {
       "events": 500,
-      "p50_ms": 5.649,
-      "p95_ms": 9.457,
-      "events_per_second": 170.4
+      "p50_ms": 3.228,
+      "p95_ms": 4.417,
+      "events_per_second": 301.5
     },
     "graph": {
       "events": 500,
-      "p50_ms": 5.306,
-      "p95_ms": 9.04,
-      "events_per_second": 180.0
+      "p50_ms": 3.244,
+      "p95_ms": 4.593,
+      "events_per_second": 298.0
     }
   }
 }
