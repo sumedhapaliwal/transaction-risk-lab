@@ -76,9 +76,9 @@ def split_bounds(config: ExperimentConfig, transactions: pd.DataFrame) -> Bounds
 
 
 def _save_data(config: ExperimentConfig, run_dir: Path, tables: tuple, dataset: dict) -> None:
+    bounds = split_bounds(config, tables[0])  # fails before anything on disk is touched
     run_dir.mkdir(parents=True, exist_ok=True)
     _discard(run_dir, (*TRAINED_FILES, *EVALUATION_FILES, *IMPORT_FILES, *DATA_RECORDS))
-    bounds = split_bounds(config, tables[0])
     for name, frame in zip(DATA_FILES, tables, strict=True):
         _write_csv(frame, run_dir / name)
     _write_json(run_dir / "config.json", config.to_dict())

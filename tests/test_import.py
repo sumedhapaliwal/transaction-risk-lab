@@ -82,6 +82,13 @@ def test_unexpected_header_is_refused(tmp_path):
         read_ibm(path, IngestConfig())
 
 
+def test_command_line_explains_a_file_too_small_to_split(tmp_path):
+    run_dir = tmp_path / "run"
+    with pytest.raises(SystemExit, match="too few distinct timestamps"):
+        cli.main(["import-ibm", "--source", str(SAMPLE), "--run-dir", str(run_dir)])
+    assert not run_dir.exists()
+
+
 def write_ibm_format(path, small_config):
     transactions, outcomes, _ = generate(small_config.generator)
     currency = {code: name for name, code in CURRENCY_CODES.items()}

@@ -107,7 +107,6 @@ def main(argv: list[str] | None = None) -> int:
 
     from . import pipeline
     from .config import ExperimentConfig
-    from .data.ibm import IbmImportError
 
     def imported() -> None:
         if not args.config.exists():
@@ -174,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
                     "false",
                 ]
                 return subprocess.call(command, env=env)
-    except (FileNotFoundError, IbmImportError) as error:
+    except (FileNotFoundError, ValueError) as error:  # missing files or unusable data
         raise SystemExit(str(error)) from error
     return 0
 
