@@ -28,7 +28,7 @@ from .evaluation.splits import (
     usable_labels,
 )
 from .features.history import FEATURE_SCHEMA_VERSION, HistoryState, build_features, iter_batches
-from .models.baselines import CANDIDATES, MODEL_NAMES, RiskModel, train_model
+from .models.baselines import CANDIDATES, MODEL_NAMES, RiskModel, platt_fit, train_model
 from .models.rules import RULES, RuleModel
 from .resources import peak_memory_mb, timed
 
@@ -44,6 +44,8 @@ TRAINED_FILES = (
     *(f"model_{name}.joblib" for name in MODEL_NAMES),
 )
 EVALUATION_FILES = ("metrics.json", "manifest.json", "report.md")
+# Optional graph network, added to a trained run by `train_gnn`.
+GNN_FILES = ("model_gnn.pt", "gnn_history.json")
 
 
 def _write_json(path: Path, payload: dict) -> None:
@@ -78,7 +80,10 @@ def split_bounds(config: ExperimentConfig, transactions: pd.DataFrame) -> Bounds
 def _save_data(config: ExperimentConfig, run_dir: Path, tables: tuple, dataset: dict) -> None:
     bounds = split_bounds(config, tables[0])  # fails before anything on disk is touched
     run_dir.mkdir(parents=True, exist_ok=True)
-    _discard(run_dir, (*TRAINED_FILES, *EVALUATION_FILES, *IMPORT_FILES, *DATA_RECORDS))
+    _discard(
+        run_dir,
+        (*TRAINED_FILES, *GNN_FILES, *EVALUATION_FILES, *IMPORT_FILES, *DATA_RECORDS),
+    )
     for name, frame in zip(DATA_FILES, tables, strict=True):
         _write_csv(frame, run_dir / name)
     _write_json(run_dir / "config.json", config.to_dict())
@@ -243,7 +248,7 @@ def predict(models: dict, table: pd.DataFrame) -> pd.DataFrame:
 
 def train(run_dir: Path) -> None:
     config = load_config(run_dir)
-    _discard(run_dir, (*TRAINED_FILES, *EVALUATION_FILES))
+    _discard(run_dir, (*TRAINED_FILES, *GNN_FILES, *EVALUATION_FILES))
     transactions, outcomes, _ = load_data(run_dir)
     bounds = load_bounds(run_dir)
     stages: dict[str, float] = {}
@@ -267,6 +272,106 @@ def train(run_dir: Path) -> None:
             "peak_process_memory_mb": peak_memory_mb(),
         },
     )
+
+
+def _gnn():
+    try:
+        from .models import gnn
+    except ImportError as error:
+        raise ValueError(
+            "the graph network needs the optional dependencies: uv sync --extra graph"
+        ) from error
+    return gnn
+
+
+def train_gnn(run_dir: Path, settings: dict | None = None) -> dict:
+    """Add the graph network to an already trained run, on the same splits and label rules.
+
+    ``settings`` overrides fields of ``GnnConfig`` (used by tests to keep training short).
+    """
+    missing = [n for n in ("features.csv", "selection.json") if not (run_dir / n).exists()]
+    if missing:
+        raise FileNotFoundError(f"run `train` first: {missing} not found in {run_dir}")
+    gnn = _gnn()
+    config = load_config(run_dir)
+    _discard(run_dir, (*GNN_FILES, *EVALUATION_FILES))
+    transactions, outcomes, _ = load_data(run_dir)
+    bounds = load_bounds(run_dir)
+    stages: dict[str, float] = {}
+    with timed(stages, "gnn_index"):
+        index = gnn.EventIndex(transactions)
+    table = modelling_table(
+        index.frame[["transaction_id", "timestamp"]].rename(columns={"timestamp": "as_of"}),
+        outcomes,
+        bounds,
+    )
+    masks = usable_labels(table, bounds)
+    positions = np.arange(len(table))
+    labels = table["is_suspicious"].to_numpy()
+
+    def rows(mask: pd.Series) -> tuple[np.ndarray, np.ndarray]:
+        chosen = positions[mask.to_numpy()]
+        return chosen, labels[chosen]
+
+    gnn_config = gnn.GnnConfig(seed=config.seed, **(settings or {}))
+    with timed(stages, "gnn_fit"):
+        model, history = gnn.train_gnn_model(
+            index, *rows(masks["train"]), *rows(masks["calibration"]), gnn_config
+        )
+    calibration, calibration_labels = rows(masks["calibration"])
+    calibrator = platt_fit(model.score(index, calibration), pd.Series(calibration_labels))
+    if calibrator is None:
+        raise ValueError("calibration window needs both classes among available labels")
+    model.platt = (float(calibrator.coef_[0, 0]), float(calibrator.intercept_[0]))
+
+    scored = positions[table["split"].isin(["calibration", "threshold", "test"]).to_numpy()]
+    with timed(stages, "gnn_predict"):
+        raw = model.score(index, scored)
+    probability = model.calibrated(raw)
+    split = table["split"].to_numpy()[scored]
+
+    threshold_rows = split == "threshold"
+    labelled = masks["threshold"].to_numpy()[scored]
+    window_days = (bounds["threshold"][1] - bounds["threshold"][0]) / pd.Timedelta(days=1)
+    selection = read_json(run_dir / "selection.json")
+    selection["operating_points"]["gnn"] = {
+        "f1": metrics.best_f1_threshold(labels[scored][labelled], probability[labelled]),
+        "capacity": metrics.capacity_threshold(
+            probability[threshold_rows], window_days, config.evaluation.alerts_per_day
+        ),
+    }
+    best = max(history, key=lambda h: h["validation_average_precision"] or -1.0)
+    selection["model_selection"]["gnn"] = {
+        "config": gnn_config.to_dict(),
+        "chosen_epoch": best["epoch"],
+        "epochs_run": len(history),
+        "validation_average_precision": best["validation_average_precision"],
+    }
+
+    predictions = pd.read_csv(run_dir / "predictions.csv")
+    added = pd.DataFrame(
+        {
+            "transaction_id": table["transaction_id"].to_numpy()[scored],
+            "model": "gnn",
+            "split": split,
+            "raw_score": raw,
+            "calibrated_probability": probability,
+            "model_version": model.version,
+            "scoring_ms": stages["gnn_predict"] * 1000 / len(scored),
+        }
+    )
+    model.save(run_dir / "model_gnn.pt")
+    _write_csv(
+        pd.concat([predictions[predictions["model"] != "gnn"], added], ignore_index=True),
+        run_dir / "predictions.csv",
+    )
+    _write_json(run_dir / "selection.json", selection)
+    _write_json(run_dir / "gnn_history.json", {"epochs": history})
+    resources = read_json(run_dir / "resources.json")
+    resources["seconds"].update(stages)
+    resources["gnn_peak_process_memory_mb"] = peak_memory_mb()
+    _write_json(run_dir / "resources.json", resources)
+    return selection["model_selection"]["gnn"]
 
 
 def measure_latency(transactions: pd.DataFrame, models: dict, events: int, max_events: int) -> dict:
@@ -449,6 +554,13 @@ def evaluate(run_dir: Path) -> dict:
     selection = read_json(run_dir / "selection.json")
     models = load_models(run_dir)
 
+    feature_models = dict(models)
+    gnn_model = None
+    if (run_dir / "model_gnn.pt").exists():
+        gnn = _gnn()
+        gnn_model = gnn.GnnModel.load(run_dir / "model_gnn.pt")
+        models["gnn"] = gnn_model
+
     accounts = pd.concat([transactions["source_account"], transactions["destination_account"]])
     result: dict = {
         "dataset": {
@@ -492,15 +604,23 @@ def evaluate(run_dir: Path) -> dict:
     )
     result["latency"] = measure_latency(
         transactions,
-        models,
+        feature_models,
         config.evaluation.latency_events,
         config.models.history_max_events,
     )
+    if gnn_model is not None:
+        gnn = _gnn()
+        result["latency"]["gnn"] = gnn.measure_latency(
+            gnn_model, gnn.EventIndex(transactions), config.evaluation.latency_events
+        )
+        result["latency"]["gnn_scope"] = (
+            "sampling the neighbourhood from a prebuilt in-memory index plus one forward pass"
+        )
     _write_json(run_dir / "metrics.json", result)
 
     outputs = sorted(
         {*DATA_FILES, *DATA_RECORDS, *TRAINED_FILES, "metrics.json", "manifest.json"}
-        | {name for name in IMPORT_FILES if (run_dir / name).exists()}
+        | {name for name in (*IMPORT_FILES, *GNN_FILES) if (run_dir / name).exists()}
     )
     manifest = {
         "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -518,6 +638,11 @@ def evaluate(run_dir: Path) -> dict:
                 p: version(p)
                 for p in ("numpy", "pandas", "scikit-learn", "networkx", "plotly", "streamlit")
             },
+            **(
+                {p: version(p) for p in ("torch", "torch-geometric")}
+                if gnn_model is not None
+                else {}
+            ),
         },
         "hardware": {
             "system": f"{platform.system()} {platform.release()}",

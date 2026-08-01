@@ -13,7 +13,8 @@ ORANGE = "#eb6834"
 MUTED = "#8a8984"
 GRID = "#e6e5e0"
 VIOLET = "#4a3aa7"
-SERIES = {"rules": VIOLET, "tabular": BLUE, "graph": ORANGE}
+GREEN = "#17804f"
+SERIES = {"rules": VIOLET, "tabular": BLUE, "graph": ORANGE, "gnn": GREEN}
 
 
 def _style(figure: go.Figure, height: int = 360, **layout) -> go.Figure:

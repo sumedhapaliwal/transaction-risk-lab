@@ -33,6 +33,7 @@ MODEL_TITLES = {
     "rules": "Fixed rules",
     "tabular": "Boosted trees, tabular features",
     "graph": "Boosted trees, tabular + historical graph features",
+    "gnn": "Directed graph neural network",
 }
 CATEGORICAL = ("payment_type_code", CURRENCY_FEATURE)
 

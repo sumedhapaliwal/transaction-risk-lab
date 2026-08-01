@@ -14,11 +14,24 @@ dependencies = [
     "streamlit>=1.40",
 ]
 
+[project.optional-dependencies]
+# Graph neural network. Not needed for the demo.
+graph = ["torch>=2.6,<2.11", "torch-geometric>=2.6"]
+
 [project.scripts]
 transaction-risk = "transaction_risk.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6", "playwright>=1.47"]
+
+# On Linux the default PyPI build of torch bundles GPU libraries; use the CPU build instead.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling"]

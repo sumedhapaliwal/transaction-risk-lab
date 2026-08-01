@@ -76,6 +76,13 @@ def render(result: dict) -> str:
         "| --- | --- | ---: | --- |",
     ]
     for name, record in result["selection"]["model_selection"].items():
+        if "chosen_epoch" in record:
+            lines.append(
+                f"| {name} | one fixed setting, epoch {record['chosen_epoch']} of "
+                f"{record['epochs_run']} run | "
+                f"{_fmt(record['validation_average_precision'])} | yes |"
+            )
+            continue
         if "candidates" not in record:
             lines.append(f"| {name} | fixed rules, not tuned | | yes |")
             continue
@@ -150,6 +157,11 @@ def render(result: dict) -> str:
         f"Scope: {latency['scope']}; batch size {latency['batch_size']}, "
         f"{latency['warmup_events']} warm-up events. Hardware is recorded in `manifest.json`. "
         "This is a local measurement, not a capacity claim.",
+        *(
+            ["", f"The `gnn` row measures something else: {latency['gnn_scope']}."]
+            if "gnn_scope" in latency
+            else []
+        ),
         "",
         "| Model | Events timed | p50 ms | p95 ms | Events per second |",
         "| --- | ---: | ---: | ---: | ---: |",

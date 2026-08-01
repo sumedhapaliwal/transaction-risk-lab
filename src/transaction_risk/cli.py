@@ -40,6 +40,7 @@ def _parser() -> argparse.ArgumentParser:
     importer.set_defaults(run_dir=Path("artifacts/ibm"))
 
     add("train", "build features and train the models")
+    add("train-gnn", "add the graph neural network to a trained run (needs the graph extra)")
     evaluate = add("evaluate", "compute metrics from saved predictions")
     evaluate.add_argument(
         "--report-dir", type=Path, help="also copy metrics, manifest and a Markdown report here"
@@ -137,6 +138,13 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "train":
             pipeline.train(args.run_dir)
             print(f"models and predictions written to {args.run_dir}")
+        elif args.command == "train-gnn":
+            record = pipeline.train_gnn(args.run_dir)
+            print(
+                f"graph network trained: epoch {record['chosen_epoch']} of "
+                f"{record['epochs_run']}, validation average precision "
+                f"{record['validation_average_precision']:.3f}"
+            )
         elif args.command == "evaluate":
             _evaluate(args.run_dir, args.report_dir)
         elif args.command == "replay":
