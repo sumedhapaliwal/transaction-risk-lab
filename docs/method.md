@@ -65,6 +65,28 @@ across models). No interval is reported from fewer than five periods. With 18 te
 neighbouring days is not modelled. One generator seed is evaluated, so the comparison says nothing
 about variation between generated datasets.
 
+## Directed graph neural network
+
+`models/gnn.py`, an optional extra. It adapts some ideas from IBM's Multi-GNN and is not a
+reproduction of it or of its protocol.
+
+- **Context.** For each transfer, up to 16 earlier transfers per direction for each of its two
+  accounts within 7 days, then up to 4 per direction for up to 32 of their counterparties
+  (`models/temporal_context.py`). Only events with a strictly earlier timestamp are eligible; the
+  target itself is not in the graph. Repeated transfers are separate edges.
+- **Inputs.** Edges carry amount, age, payment type and currency. Nodes carry markers for the two
+  target accounts and their degree within the sample. The classifier also sees the target's own
+  amount, hour, weekday, payment type and currency. No account identifiers, no engineered history
+  features and no labels of context events are used.
+- **Network.** Two layers of `GINEConv`, with separate weights along and against edge direction.
+  Reverse messages use the same past-only edges, so they add no later information.
+- **Training.** One fixed setting (hidden size 32, batch 256, positive-class weight 5, at most 15
+  epochs). Fitted on the training rows whose labels were available; the epoch is chosen by average
+  precision on the calibration window, then Platt-calibrated on it. Operating points use the same
+  rules as the other models.
+- **Reload.** The checkpoint is loaded with `weights_only=True`. Tests check that a reloaded model
+  reproduces the saved scores and that removing later events does not change earlier scores.
+
 ## Change made after seeing held-out results
 
 The first version of the generator offset follow-on transfers in suspicious sequences by a random

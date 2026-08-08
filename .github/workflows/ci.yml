@@ -21,3 +21,14 @@ jobs:
       # Includes a small real training run; nothing is mocked.
       - run: uv run pytest
       - run: uv run transaction-risk demo --no-serve
+
+  graph-network:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --extra graph
+      # A short real training run of the network.
+      - run: uv run pytest tests/test_gnn.py

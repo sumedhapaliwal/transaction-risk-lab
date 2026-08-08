@@ -13,6 +13,10 @@ other work running, so treat timings as indicative.
 
 The hub case sends half of all events to one account, so that account stays at the 1,000-event cap.
 
+Graph neural network on the 22,840-event demo data, same machine (`reports/demo-gnn/manifest.json`):
+14 training epochs and validation scoring took 19 seconds, scoring 9,438 events 0.9 seconds, and
+peak process memory was 476 MB. Larger inputs have not been measured.
+
 What follows from this, and what does not:
 
 - Peak memory grew by roughly 3 MB per 1,000 events above about 170 MB of fixed cost. Extending

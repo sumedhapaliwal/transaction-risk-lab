@@ -1,0 +1,126 @@
+{
+  "created_utc": "2026-12-27T07:01:54+00:00",
+  "code_revision": "15db0ea1889c5cd8fc83b43ec7940a2fc5485366",
+  "dataset": {
+    "id": "synthetic-v1-seed7",
+    "kind": "synthetic",
+    "seed": 7
+  },
+  "source_sha256": "3da9726bdd8638e4fd49055fa816e9254aeda3abeb0f9ef4d8fb7e77dff08f8d",
+  "seed": 7,
+  "feature_schema": "f2",
+  "split_boundaries": {
+    "warmup": [
+      "2025-01-01T00:00:00+00:00",
+      "2025-01-08T00:00:00+00:00"
+    ],
+    "train": [
+      "2025-01-08T00:00:00+00:00",
+      "2025-02-24T00:00:00+00:00"
+    ],
+    "calibration": [
+      "2025-02-24T00:00:00+00:00",
+      "2025-03-05T00:00:00+00:00"
+    ],
+    "threshold": [
+      "2025-03-05T00:00:00+00:00",
+      "2025-03-14T00:00:00+00:00"
+    ],
+    "test": [
+      "2025-03-14T00:00:00+00:00",
+      "2025-04-01T00:00:00+00:00"
+    ]
+  },
+  "config": {
+    "generator": {
+      "seed": 7,
+      "days": 90,
+      "start": "2025-01-01",
+      "people": 900,
+      "merchants": 80,
+      "employers": 25,
+      "billers": 20,
+      "shopping_events": 6000,
+      "peer_events": 2500,
+      "group_collections": 140,
+      "family_splits": 90,
+      "settle_up_loops": 90,
+      "suspicious_episodes": 96,
+      "label_delay_min_days": 1.0,
+      "label_delay_max_days": 7.0
+    },
+    "split": {
+      "warmup_days": 7,
+      "train_end_day": 54,
+      "calibration_end_day": 63,
+      "test_start_day": 72,
+      "end_day": 90
+    },
+    "evaluation": {
+      "alerts_per_day": 15,
+      "top_k": [
+        5,
+        10,
+        15,
+        30
+      ],
+      "bootstrap_resamples": 500,
+      "latency_events": 500,
+      "period_hours": 24
+    },
+    "models": {
+      "candidates": 1,
+      "history_max_events": 1000
+    }
+  },
+  "resources": {
+    "events": 22840,
+    "seconds": {
+      "features": 2.112,
+      "fit_and_select": 1.503,
+      "predict": 0.089,
+      "gnn_index": 0.238,
+      "gnn_fit": 18.866,
+      "gnn_predict": 0.859
+    },
+    "peak_process_memory_mb": 240.5,
+    "gnn_peak_process_memory_mb": 475.6
+  },
+  "dependencies": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "networkx": "3.7",
+    "plotly": "7.3.0",
+    "streamlit": "1.69.0",
+    "torch": "2.10.0",
+    "torch-geometric": "2.8.1"
+  },
+  "hardware": {
+    "system": "Windows 11",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "logical_cpus": 12,
+    "omp_num_threads": "2"
+  },
+  "outputs": [
+    "config.json",
+    "dataset.json",
+    "features.csv",
+    "gnn_history.json",
+    "manifest.json",
+    "metrics.json",
+    "model_gnn.pt",
+    "model_graph.joblib",
+    "model_rules.joblib",
+    "model_tabular.joblib",
+    "outcomes.csv",
+    "predictions.csv",
+    "resources.json",
+    "selection.json",
+    "splits.json",
+    "transactions.csv",
+    "truth.csv"
+  ]
+}
