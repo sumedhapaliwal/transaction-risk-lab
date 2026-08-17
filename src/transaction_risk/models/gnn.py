@@ -26,22 +26,14 @@ import torch
 from torch import nn
 from torch_geometric.nn import GINEConv
 
-from ..data.contracts import CURRENCIES, PAYMENT_TYPES, minor_units
+from ..data.contracts import CURRENCIES, PAYMENT_TYPES
 from ..evaluation.metrics import average_precision
+from .encoding import ATTRIBUTE_INPUTS, attribute_matrix, fit_amount_scale
 from .temporal_context import Context, EventIndex, NeighbourConfig
 
 NODE_DIM = 4
 EDGE_DIM = 3 + len(PAYMENT_TYPES) + len(CURRENCIES)
-TARGET_INPUTS = (
-    "amount",
-    "hour_sin",
-    "hour_cos",
-    *(f"weekday_{i}" for i in range(7)),
-    *(f"payment_{p}" for p in PAYMENT_TYPES),
-    *(f"currency_{c}" for c in CURRENCIES),
-    "source_has_context",
-    "destination_has_context",
-)
+TARGET_INPUTS = (*ATTRIBUTE_INPUTS, "source_has_context", "destination_has_context")
 
 
 @dataclass(frozen=True)
@@ -103,14 +95,11 @@ class _Encoder:
 
     def __init__(self, index: EventIndex, mean: float, std: float):
         frame = index.frame
-        units = frame["currency"].map(minor_units).to_numpy(dtype=np.float64)
-        log_amount = np.log1p(frame["amount_minor"].to_numpy(dtype=np.float64) / units)
         self.index = index
-        self.amount = ((log_amount - mean) / std).astype(np.float32)
+        self.attributes = attribute_matrix(frame, mean, std)
+        self.amount = self.attributes[:, 0]
         self.payment = frame["payment_type"].map(PAYMENT_TYPES.index).to_numpy(dtype=np.int64)
         self.currency = frame["currency"].map(CURRENCIES.index).to_numpy(dtype=np.int64)
-        self.hour = frame["timestamp"].dt.hour.to_numpy()
-        self.weekday = frame["timestamp"].dt.day_of_week.to_numpy()
 
     def batch(self, targets: Sequence[int], contexts: Sequence[Context]) -> dict:
         sizes = np.array([len(c.accounts) for c in contexts])
@@ -143,16 +132,8 @@ class _Encoder:
         attributes[rows, 3 + self.payment[events]] = 1
         attributes[rows, 3 + len(PAYMENT_TYPES) + self.currency[events]] = 1
 
-        k = len(targets)
-        every = np.arange(k)
-        target = np.zeros((k, len(TARGET_INPUTS)), dtype=np.float32)
-        angle = 2 * np.pi * self.hour[targets] / 24
-        target[:, 0] = self.amount[targets]
-        target[:, 1] = np.sin(angle)
-        target[:, 2] = np.cos(angle)
-        target[every, 3 + self.weekday[targets]] = 1
-        target[every, 10 + self.payment[targets]] = 1
-        target[every, 10 + len(PAYMENT_TYPES) + self.currency[targets]] = 1
+        target = np.zeros((len(targets), len(TARGET_INPUTS)), dtype=np.float32)
+        target[:, :-2] = self.attributes[targets]
         target[:, -2] = (x[source, 2] + x[source, 3]) > 0
         target[:, -1] = (x[destination, 2] + x[destination, 3]) > 0
 
@@ -241,10 +222,7 @@ def train_gnn_model(
     if len(set(np.asarray(train_labels).tolist())) < 2:
         raise ValueError("training data needs both classes")
     _prepare_torch(config)
-    units = index.frame["currency"].map(minor_units).to_numpy(dtype=np.float64)
-    log_amount = np.log1p(index.frame["amount_minor"].to_numpy(dtype=np.float64) / units)
-    fitted = log_amount[np.asarray(train_targets)]
-    mean, std = float(fitted.mean()), float(fitted.std()) or 1.0
+    mean, std = fit_amount_scale(index.frame, train_targets)
 
     signature = json.dumps(
         {

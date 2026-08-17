@@ -41,10 +41,19 @@ def _parser() -> argparse.ArgumentParser:
 
     add("train", "build features and train the models")
     add("train-gnn", "add the graph neural network to a trained run (needs the graph extra)")
+    add("train-temporal", "add the temporal memory model to a trained run (needs the graph extra)")
     evaluate = add("evaluate", "compute metrics from saved predictions")
     evaluate.add_argument(
         "--report-dir", type=Path, help="also copy metrics, manifest and a Markdown report here"
     )
+    experiments = add("experiments", "run the delayed-label and ablation matrix")
+    experiments.add_argument("--config", type=Path, default=Path("configs/experiments.toml"))
+    experiments.add_argument("--seed", type=int, help="run only this seed (results are kept)")
+    experiments.add_argument(
+        "--report-dir", type=Path, help="write the summary once every seed has results"
+    )
+    experiments.set_defaults(run_dir=Path("artifacts/experiments"))
+
     replay = add("replay", "stream events up to a time through a saved model")
     replay.add_argument("--as-of", required=True, help="ISO time, for example 2025-03-20T12:00")
     replay.add_argument("--model", choices=("rules", "tabular", "graph"), default="graph")
@@ -66,6 +75,40 @@ def _evaluate(run_dir: Path, report_dir: Path | None = None) -> None:
         for name in ("metrics.json", "manifest.json", "report.md"):
             shutil.copyfile(run_dir / name, report_dir / name)
         print(f"report written to {report_dir}")
+
+
+def _experiments(args: argparse.Namespace) -> None:
+    import json
+
+    from . import pipeline
+    from .evaluation import delayed
+
+    matrix = delayed.MatrixConfig.load(args.config)
+    args.run_dir.mkdir(parents=True, exist_ok=True)
+    seeds = [args.seed] if args.seed is not None else list(matrix.seeds)
+    for seed in seeds:
+        path = args.run_dir / f"seed-{seed}.json"
+        if args.seed is None and path.exists():
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            if saved["matrix"] == json.loads(json.dumps(matrix.to_dict())):
+                print(f"seed {seed}: using {path}")
+                continue
+        result = delayed.run_seed(seed, matrix)
+        result["matrix"] = matrix.to_dict()
+        result["environment"] = pipeline.environment()
+        path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    if args.report_dir is None:
+        return
+    paths = [args.run_dir / f"seed-{seed}.json" for seed in matrix.seeds]
+    missing = [p.name for p in paths if not p.exists()]
+    if missing:
+        print(f"report not written: still missing {missing}")
+        return
+    results = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+    command = "transaction-risk experiments --report-dir " + args.report_dir.as_posix()
+    delayed.write_report(results, matrix, {"command": command}, args.report_dir)
+    print(f"report written to {args.report_dir}")
 
 
 def _replay(args: argparse.Namespace) -> None:
@@ -138,15 +181,19 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "train":
             pipeline.train(args.run_dir)
             print(f"models and predictions written to {args.run_dir}")
-        elif args.command == "train-gnn":
-            record = pipeline.train_gnn(args.run_dir)
+        elif args.command in ("train-gnn", "train-temporal"):
+            name = args.command.removeprefix("train-")
+            add_model = pipeline.train_gnn if name == "gnn" else pipeline.train_temporal
+            record = add_model(args.run_dir)
             print(
-                f"graph network trained: epoch {record['chosen_epoch']} of "
+                f"{name} model trained: epoch {record['chosen_epoch']} of "
                 f"{record['epochs_run']}, validation average precision "
                 f"{record['validation_average_precision']:.3f}"
             )
         elif args.command == "evaluate":
             _evaluate(args.run_dir, args.report_dir)
+        elif args.command == "experiments":
+            _experiments(args)
         elif args.command == "replay":
             _replay(args)
         elif args.command == "demo":

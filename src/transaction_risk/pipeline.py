@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import os
 import platform
 import subprocess
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import numpy as np
@@ -44,8 +46,14 @@ TRAINED_FILES = (
     *(f"model_{name}.joblib" for name in MODEL_NAMES),
 )
 EVALUATION_FILES = ("metrics.json", "manifest.json", "report.md")
-# Optional graph network, added to a trained run by `train_gnn`.
-GNN_FILES = ("model_gnn.pt", "gnn_history.json")
+# Optional neural models, added to a trained run by `train_gnn` and `train_temporal`.
+NEURAL_MODELS = ("gnn", "temporal")
+NEURAL_FILES = (
+    "model_gnn.pt",
+    "gnn_history.json",
+    "model_temporal.pt",
+    "temporal_history.json",
+)
 
 
 def _write_json(path: Path, payload: dict) -> None:
@@ -82,7 +90,7 @@ def _save_data(config: ExperimentConfig, run_dir: Path, tables: tuple, dataset: 
     run_dir.mkdir(parents=True, exist_ok=True)
     _discard(
         run_dir,
-        (*TRAINED_FILES, *GNN_FILES, *EVALUATION_FILES, *IMPORT_FILES, *DATA_RECORDS),
+        (*TRAINED_FILES, *NEURAL_FILES, *EVALUATION_FILES, *IMPORT_FILES, *DATA_RECORDS),
     )
     for name, frame in zip(DATA_FILES, tables, strict=True):
         _write_csv(frame, run_dir / name)
@@ -248,7 +256,7 @@ def predict(models: dict, table: pd.DataFrame) -> pd.DataFrame:
 
 def train(run_dir: Path) -> None:
     config = load_config(run_dir)
-    _discard(run_dir, (*TRAINED_FILES, *GNN_FILES, *EVALUATION_FILES))
+    _discard(run_dir, (*TRAINED_FILES, *NEURAL_FILES, *EVALUATION_FILES))
     transactions, outcomes, _ = load_data(run_dir)
     bounds = load_bounds(run_dir)
     stages: dict[str, float] = {}
@@ -274,75 +282,96 @@ def train(run_dir: Path) -> None:
     )
 
 
-def _gnn():
+def _optional(name: str):
+    """Import a model module that needs the optional graph dependencies."""
     try:
-        from .models import gnn
+        return importlib.import_module(f".models.{name}", __package__)
     except ImportError as error:
         raise ValueError(
-            "the graph network needs the optional dependencies: uv sync --extra graph"
+            "neural models need the optional dependencies: uv sync --extra graph"
         ) from error
-    return gnn
 
 
-def train_gnn(run_dir: Path, settings: dict | None = None) -> dict:
-    """Add the graph network to an already trained run, on the same splits and label rules.
+@dataclass
+class _Addition:
+    """What a neural model needs from a trained run: tables, masks and labels in event order."""
 
-    ``settings`` overrides fields of ``GnnConfig`` (used by tests to keep training short).
-    """
+    config: ExperimentConfig
+    transactions: pd.DataFrame
+    bounds: Bounds
+    table: pd.DataFrame
+    masks: dict
+    labels: np.ndarray
+
+    @property
+    def scored(self) -> np.ndarray:
+        """Positions of every event after the training window."""
+        return np.flatnonzero(self.table["split"].isin(["calibration", "threshold", "test"]))
+
+
+def _prepare_addition(run_dir: Path, name: str) -> _Addition:
     missing = [n for n in ("features.csv", "selection.json") if not (run_dir / n).exists()]
     if missing:
         raise FileNotFoundError(f"run `train` first: {missing} not found in {run_dir}")
-    gnn = _gnn()
     config = load_config(run_dir)
-    _discard(run_dir, (*GNN_FILES, *EVALUATION_FILES))
+    _discard(run_dir, (f"model_{name}.pt", f"{name}_history.json", *EVALUATION_FILES))
     transactions, outcomes, _ = load_data(run_dir)
     bounds = load_bounds(run_dir)
-    stages: dict[str, float] = {}
-    with timed(stages, "gnn_index"):
-        index = gnn.EventIndex(transactions)
     table = modelling_table(
-        index.frame[["transaction_id", "timestamp"]].rename(columns={"timestamp": "as_of"}),
+        transactions[["transaction_id", "timestamp"]].rename(columns={"timestamp": "as_of"}),
         outcomes,
         bounds,
     )
-    masks = usable_labels(table, bounds)
-    positions = np.arange(len(table))
-    labels = table["is_suspicious"].to_numpy()
+    return _Addition(
+        config,
+        transactions,
+        bounds,
+        table,
+        usable_labels(table, bounds),
+        table["is_suspicious"].to_numpy(),
+    )
 
-    def rows(mask: pd.Series) -> tuple[np.ndarray, np.ndarray]:
-        chosen = positions[mask.to_numpy()]
-        return chosen, labels[chosen]
 
-    gnn_config = gnn.GnnConfig(seed=config.seed, **(settings or {}))
-    with timed(stages, "gnn_fit"):
-        model, history = gnn.train_gnn_model(
-            index, *rows(masks["train"]), *rows(masks["calibration"]), gnn_config
-        )
-    calibration, calibration_labels = rows(masks["calibration"])
-    calibrator = platt_fit(model.score(index, calibration), pd.Series(calibration_labels))
+def _add_model(
+    run_dir: Path,
+    name: str,
+    addition: _Addition,
+    model,
+    raw: np.ndarray,
+    record: dict,
+    history: list[dict],
+    stages: dict[str, float],
+) -> dict:
+    """Calibrate a neural model on the same windows as the others and save its predictions.
+
+    ``raw`` holds scores for ``addition.scored``.
+    """
+    scored = addition.scored
+    split = addition.table["split"].to_numpy()[scored]
+    labels = addition.labels[scored]
+    usable = {
+        step: addition.masks[step].to_numpy()[scored] for step in ("calibration", "threshold")
+    }
+    calibrator = platt_fit(raw[usable["calibration"]], pd.Series(labels[usable["calibration"]]))
     if calibrator is None:
         raise ValueError("calibration window needs both classes among available labels")
     model.platt = (float(calibrator.coef_[0, 0]), float(calibrator.intercept_[0]))
-
-    scored = positions[table["split"].isin(["calibration", "threshold", "test"]).to_numpy()]
-    with timed(stages, "gnn_predict"):
-        raw = model.score(index, scored)
     probability = model.calibrated(raw)
-    split = table["split"].to_numpy()[scored]
 
-    threshold_rows = split == "threshold"
-    labelled = masks["threshold"].to_numpy()[scored]
-    window_days = (bounds["threshold"][1] - bounds["threshold"][0]) / pd.Timedelta(days=1)
+    lo, hi = addition.bounds["threshold"]
     selection = read_json(run_dir / "selection.json")
-    selection["operating_points"]["gnn"] = {
-        "f1": metrics.best_f1_threshold(labels[scored][labelled], probability[labelled]),
+    selection["operating_points"][name] = {
+        "f1": metrics.best_f1_threshold(
+            labels[usable["threshold"]], probability[usable["threshold"]]
+        ),
         "capacity": metrics.capacity_threshold(
-            probability[threshold_rows], window_days, config.evaluation.alerts_per_day
+            probability[split == "threshold"],
+            (hi - lo) / pd.Timedelta(days=1),
+            addition.config.evaluation.alerts_per_day,
         ),
     }
     best = max(history, key=lambda h: h["validation_average_precision"] or -1.0)
-    selection["model_selection"]["gnn"] = {
-        "config": gnn_config.to_dict(),
+    selection["model_selection"][name] = record | {
         "chosen_epoch": best["epoch"],
         "epochs_run": len(history),
         "validation_average_precision": best["validation_average_precision"],
@@ -351,27 +380,72 @@ def train_gnn(run_dir: Path, settings: dict | None = None) -> dict:
     predictions = pd.read_csv(run_dir / "predictions.csv")
     added = pd.DataFrame(
         {
-            "transaction_id": table["transaction_id"].to_numpy()[scored],
-            "model": "gnn",
+            "transaction_id": addition.table["transaction_id"].to_numpy()[scored],
+            "model": name,
             "split": split,
             "raw_score": raw,
             "calibrated_probability": probability,
             "model_version": model.version,
-            "scoring_ms": stages["gnn_predict"] * 1000 / len(scored),
+            "scoring_ms": stages[f"{name}_predict"] * 1000 / len(scored),
         }
     )
-    model.save(run_dir / "model_gnn.pt")
+    model.save(run_dir / f"model_{name}.pt")
     _write_csv(
-        pd.concat([predictions[predictions["model"] != "gnn"], added], ignore_index=True),
+        pd.concat([predictions[predictions["model"] != name], added], ignore_index=True),
         run_dir / "predictions.csv",
     )
     _write_json(run_dir / "selection.json", selection)
-    _write_json(run_dir / "gnn_history.json", {"epochs": history})
+    _write_json(run_dir / f"{name}_history.json", {"epochs": history})
     resources = read_json(run_dir / "resources.json")
     resources["seconds"].update(stages)
-    resources["gnn_peak_process_memory_mb"] = peak_memory_mb()
+    resources[f"{name}_peak_process_memory_mb"] = peak_memory_mb()
     _write_json(run_dir / "resources.json", resources)
-    return selection["model_selection"]["gnn"]
+    return selection["model_selection"][name]
+
+
+def train_gnn(run_dir: Path, settings: dict | None = None) -> dict:
+    """Add the graph network to an already trained run, on the same splits and label rules.
+
+    ``settings`` overrides fields of ``GnnConfig`` (used by tests to keep training short).
+    """
+    gnn = _optional("gnn")
+    addition = _prepare_addition(run_dir, "gnn")
+    stages: dict[str, float] = {}
+    with timed(stages, "gnn_index"):
+        index = gnn.EventIndex(addition.transactions)
+
+    def rows(step: str) -> tuple[np.ndarray, np.ndarray]:
+        chosen = np.flatnonzero(addition.masks[step])
+        return chosen, addition.labels[chosen]
+
+    config = gnn.GnnConfig(seed=addition.config.seed, **(settings or {}))
+    with timed(stages, "gnn_fit"):
+        model, history = gnn.train_gnn_model(index, *rows("train"), *rows("calibration"), config)
+    with timed(stages, "gnn_predict"):
+        raw = model.score(index, addition.scored)
+    record = {"config": config.to_dict()}
+    return _add_model(run_dir, "gnn", addition, model, raw, record, history, stages)
+
+
+def train_temporal(run_dir: Path, settings: dict | None = None) -> dict:
+    """Add the temporal memory model to an already trained run."""
+    temporal = _optional("temporal")
+    addition = _prepare_addition(run_dir, "temporal")
+    stages: dict[str, float] = {}
+    config = temporal.TemporalConfig(seed=addition.config.seed, **(settings or {}))
+    with timed(stages, "temporal_fit"):
+        model, history = temporal.train_temporal_model(
+            addition.transactions,
+            addition.labels,
+            addition.masks["train"].to_numpy(),
+            addition.masks["calibration"].to_numpy(),
+            config,
+        )
+    with timed(stages, "temporal_predict"):
+        # One pass from an empty memory: earlier history builds state without any label.
+        raw = model.score(model.stream(addition.transactions))[addition.scored]
+    record = {"config": config.to_dict()}
+    return _add_model(run_dir, "temporal", addition, model, raw, record, history, stages)
 
 
 def measure_latency(transactions: pd.DataFrame, models: dict, events: int, max_events: int) -> dict:
@@ -542,6 +616,32 @@ def _code_revision() -> str:
     return f"{revision}{'+uncommitted' if dirty else ''}"
 
 
+def environment() -> dict:
+    """Code revision, library versions and hardware, recorded next to measured results."""
+    libraries = ["numpy", "pandas", "scikit-learn", "networkx", "plotly", "streamlit"]
+    for optional in ("torch", "torch-geometric"):
+        try:
+            version(optional)
+        except PackageNotFoundError:
+            continue
+        libraries.append(optional)
+    return {
+        "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "code_revision": _code_revision(),
+        "dependencies": {
+            "python": platform.python_version(),
+            **{name: version(name) for name in libraries},
+        },
+        "hardware": {
+            "system": f"{platform.system()} {platform.release()}",
+            "machine": platform.machine(),
+            "processor": platform.processor(),
+            "logical_cpus": os.cpu_count(),
+            "omp_num_threads": os.environ.get("OMP_NUM_THREADS", "unset"),
+        },
+    }
+
+
 def evaluate(run_dir: Path) -> dict:
     """Compute metrics from the saved predictions and write metrics.json and manifest.json."""
     config = load_config(run_dir)
@@ -555,11 +655,12 @@ def evaluate(run_dir: Path) -> dict:
     models = load_models(run_dir)
 
     feature_models = dict(models)
-    gnn_model = None
-    if (run_dir / "model_gnn.pt").exists():
-        gnn = _gnn()
-        gnn_model = gnn.GnnModel.load(run_dir / "model_gnn.pt")
-        models["gnn"] = gnn_model
+    neural = [n for n in NEURAL_MODELS if (run_dir / f"model_{n}.pt").exists()]
+    if "gnn" in neural:
+        models["gnn"] = _optional("gnn").GnnModel.load(run_dir / "model_gnn.pt")
+    if "temporal" in neural:
+        temporal = _optional("temporal")
+        models["temporal"] = temporal.TemporalModel.load(run_dir / "model_temporal.pt")
 
     accounts = pd.concat([transactions["source_account"], transactions["destination_account"]])
     result: dict = {
@@ -608,23 +709,39 @@ def evaluate(run_dir: Path) -> dict:
         config.evaluation.latency_events,
         config.models.history_max_events,
     )
-    if gnn_model is not None:
-        gnn = _gnn()
+    notes = {}
+    if "gnn" in neural:
+        gnn = _optional("gnn")
         result["latency"]["gnn"] = gnn.measure_latency(
-            gnn_model, gnn.EventIndex(transactions), config.evaluation.latency_events
+            models["gnn"], gnn.EventIndex(transactions), config.evaluation.latency_events
         )
-        result["latency"]["gnn_scope"] = (
+        notes["gnn"] = (
             "sampling the neighbourhood from a prebuilt in-memory index plus one forward pass"
         )
+    if "temporal" in neural:
+        started = time.perf_counter()
+        models["temporal"].score(models["temporal"].stream(transactions))
+        elapsed = time.perf_counter() - started
+        result["latency"]["temporal"] = {
+            "events": int(len(transactions)),
+            "p50_ms": None,
+            "p95_ms": None,
+            "events_per_second": round(len(transactions) / elapsed, 1),
+        }
+        notes["temporal"] = (
+            "throughput of one bucketed replay of the whole dataset; events are processed in "
+            "buckets, so there is no per-event percentile"
+        )
+    if notes:
+        result["latency"]["notes"] = notes
     _write_json(run_dir / "metrics.json", result)
 
     outputs = sorted(
         {*DATA_FILES, *DATA_RECORDS, *TRAINED_FILES, "metrics.json", "manifest.json"}
-        | {name for name in (*IMPORT_FILES, *GNN_FILES) if (run_dir / name).exists()}
+        | {name for name in (*IMPORT_FILES, *NEURAL_FILES) if (run_dir / name).exists()}
     )
     manifest = {
-        "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "code_revision": _code_revision(),
+        **environment(),
         "dataset": dataset,
         "source_sha256": _checksum(run_dir),
         "seed": config.seed,
@@ -632,25 +749,6 @@ def evaluate(run_dir: Path) -> dict:
         "split_boundaries": bounds_to_json(bounds),
         "config": config.to_dict(),
         "resources": read_json(run_dir / "resources.json"),
-        "dependencies": {
-            "python": platform.python_version(),
-            **{
-                p: version(p)
-                for p in ("numpy", "pandas", "scikit-learn", "networkx", "plotly", "streamlit")
-            },
-            **(
-                {p: version(p) for p in ("torch", "torch-geometric")}
-                if gnn_model is not None
-                else {}
-            ),
-        },
-        "hardware": {
-            "system": f"{platform.system()} {platform.release()}",
-            "machine": platform.machine(),
-            "processor": platform.processor(),
-            "logical_cpus": os.cpu_count(),
-            "omp_num_threads": os.environ.get("OMP_NUM_THREADS", "unset"),
-        },
         "outputs": outputs,
     }
     _write_json(run_dir / "manifest.json", manifest)

@@ -1,0 +1,10 @@
+# Delayed-label and ablation matrix on synthetic data. Fixed before the first run; see
+# docs/method.md.
+
+[matrix]
+seeds = [7, 11, 13]              # generator seed, also used as the model seed
+label_delays_days = [0, 1, 3, 7] # every label arrives exactly this long after its event
+refit_every_days = 3             # periodic schedule for the boosted trees
+ablation_delay_days = 3          # temporal model without memory or time encoding
+review_per_day = 10
+temporal = true

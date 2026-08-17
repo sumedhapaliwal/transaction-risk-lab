@@ -34,6 +34,7 @@ MODEL_TITLES = {
     "tabular": "Boosted trees, tabular features",
     "graph": "Boosted trees, tabular + historical graph features",
     "gnn": "Directed graph neural network",
+    "temporal": "Temporal memory model",
 }
 CATEGORICAL = ("payment_type_code", CURRENCY_FEATURE)
 

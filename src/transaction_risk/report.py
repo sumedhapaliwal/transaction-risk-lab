@@ -157,11 +157,11 @@ def render(result: dict) -> str:
         f"Scope: {latency['scope']}; batch size {latency['batch_size']}, "
         f"{latency['warmup_events']} warm-up events. Hardware is recorded in `manifest.json`. "
         "This is a local measurement, not a capacity claim.",
-        *(
-            ["", f"The `gnn` row measures something else: {latency['gnn_scope']}."]
-            if "gnn_scope" in latency
-            else []
-        ),
+        *[
+            line
+            for name, note in latency.get("notes", {}).items()
+            for line in ("", f"The `{name}` row measures something else: {note}.")
+        ],
         "",
         "| Model | Events timed | p50 ms | p95 ms | Events per second |",
         "| --- | ---: | ---: | ---: | ---: |",
