@@ -336,7 +336,7 @@ def train_temporal_model(
     outside the two masks are never read.
     """
     labels = np.asarray(labels)
-    train_mask, validation_mask = np.asarray(train_mask), np.asarray(validation_mask)
+    train_mask, validation_mask = np.array(train_mask), np.array(validation_mask)  # writable copies
     if len(set(labels[train_mask].tolist())) < 2:
         raise ValueError("training data needs both classes")
     torch.manual_seed(config.seed)
