@@ -33,6 +33,9 @@ def _parser() -> argparse.ArgumentParser:
     demo.add_argument("--rebuild", action="store_true", help="regenerate, retrain and re-evaluate")
     demo.add_argument("--no-serve", action="store_true", help="prepare artefacts only")
     demo.add_argument("--port", type=int, default=8501)
+    demo.add_argument(
+        "--host", default="localhost", help="only change this inside an isolated container"
+    )
 
     importer = add("import-ibm", "import a local IBM AML transaction CSV")
     importer.add_argument("--source", type=Path, required=True, help="path to *_Trans.csv")
@@ -53,6 +56,15 @@ def _parser() -> argparse.ArgumentParser:
         "--report-dir", type=Path, help="write the summary once every seed has results"
     )
     experiments.set_defaults(run_dir=Path("artifacts/experiments"))
+
+    monitor = add("monitor", "data-quality and drift report for a run")
+    monitor.add_argument("--report-dir", type=Path, help="defaults to the run directory")
+
+    serve = add("serve", "start the HTTP service on localhost")
+    serve.add_argument("--port", type=int, default=8001)
+    serve.add_argument(
+        "--host", default="127.0.0.1", help="the service has no authentication; keep it local"
+    )
 
     replay = add("replay", "stream events up to a time through a saved model")
     replay.add_argument("--as-of", required=True, help="ISO time, for example 2025-03-20T12:00")
@@ -194,6 +206,23 @@ def main(argv: list[str] | None = None) -> int:
             _evaluate(args.run_dir, args.report_dir)
         elif args.command == "experiments":
             _experiments(args)
+        elif args.command == "monitor":
+            from . import monitoring
+
+            target = args.report_dir or args.run_dir
+            result = monitoring.write_report(args.run_dir, target)
+            large = sum(
+                entry["level"] == "large"
+                for window in result["windows"]
+                for entry in window["drift"].values()
+            )
+            print(f"monitoring report written to {target}; large input shifts: {large}")
+        elif args.command == "serve":
+            import uvicorn
+
+            from .api import create_app
+
+            uvicorn.run(create_app(args.run_dir), host=args.host, port=args.port)
         elif args.command == "replay":
             _replay(args)
         elif args.command == "demo":
@@ -221,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
                     "--server.port",
                     str(args.port),
                     "--server.address",
-                    "localhost",
+                    args.host,
                     "--server.headless",
                     "true",
                     "--browser.gatherUsageStats",

@@ -73,6 +73,17 @@ def test_application_renders_and_replay_controls_work(run_dir, monkeypatch):
     assert replayed() == 1
 
 
+def test_analyst_note_is_saved_and_shown(run_dir, monkeypatch, tmp_path):
+    copy = tmp_path / "run"
+    shutil.copytree(run_dir, copy)
+    monkeypatch.setenv("TRANSACTION_RISK_RUN_DIR", str(copy))
+    app = AppTest.from_file(str(APP), default_timeout=120).run()
+    next(t for t in app.text_area if t.label == "Note").set_value("look at the sender")
+    next(b for b in app.button if b.label == "Save note").click().run()
+    assert not app.exception
+    assert any("look at the sender" in t.value for t in app.text)
+
+
 def test_application_explains_a_missing_run(tmp_path, monkeypatch):
     monkeypatch.setenv("TRANSACTION_RISK_RUN_DIR", str(tmp_path))
     app = AppTest.from_file(str(APP), default_timeout=60).run()

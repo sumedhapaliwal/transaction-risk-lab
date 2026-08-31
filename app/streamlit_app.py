@@ -22,6 +22,11 @@ from transaction_risk import pipeline  # noqa: E402
 from transaction_risk.data.contracts import minor_units  # noqa: E402
 from transaction_risk.models.baselines import MODEL_TITLES  # noqa: E402
 from transaction_risk.replay import snapshot  # noqa: E402
+from transaction_risk.service.store import (  # noqa: E402
+    MAX_NOTE_LENGTH,
+    REVIEW_STATES,
+    Store,
+)
 
 ALERT_CHOICES = 500
 RUN_DIR = Path(os.environ.get("TRANSACTION_RISK_RUN_DIR", "artifacts/demo"))
@@ -132,6 +137,9 @@ as_of = pd.Timestamp(st.session_state.as_of)
 if as_of.tzinfo is None:
     as_of = as_of.tz_localize("UTC")
 queue = snapshot.alert_queue(transactions, run["predictions"], model, threshold, as_of)
+# Analyst notes, shared with the HTTP service. They never feed training or evaluation.
+notes = Store(RUN_DIR / "service.sqlite", run["manifest"]["source_sha256"])
+queue["review_state"] = queue["alert_id"].map(notes.review_states()).fillna("unreviewed")
 replayed = snapshot.visible(test_events, as_of)
 
 st.title("Transaction Risk Lab")
@@ -286,6 +294,11 @@ with investigate:
         row[2].metric("From", accounts[0])
         row[3].metric("To", accounts[1])
 
+        st.caption(
+            f"Model `{bundle['score']['model_version']}`, features "
+            f"`{bundle['feature_schema']}`, alert threshold {threshold:.4f}."
+        )
+
         st.subheader("Supporting observations")
         st.caption(
             "Facts about the earlier history. They are not the model's reasons for the score and "
@@ -346,6 +359,21 @@ with investigate:
                 hide_index=True,
                 width="stretch",
             )
+        st.subheader("Analyst notes")
+        st.caption(
+            "Your working notes. They are not outcome labels and are never used to train or "
+            "evaluate a model."
+        )
+        for entry in notes.annotations(bundle["alert_id"]):
+            st.markdown(f"**{entry['state']}** ({entry['created_utc'][:19]} UTC)")
+            if entry["note"]:
+                st.text(entry["note"])
+        with st.form("annotation", clear_on_submit=True):
+            state = st.selectbox("Review state", REVIEW_STATES)
+            note = st.text_area("Note", max_chars=MAX_NOTE_LENGTH)
+            if st.form_submit_button("Save note"):
+                notes.annotate(bundle["alert_id"], state, note)
+                st.rerun()
         st.download_button(
             "Download evidence (JSON)",
             json.dumps(bundle, indent=2),

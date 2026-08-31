@@ -763,5 +763,10 @@ def is_complete(run_dir: Path) -> bool:
     return read_json(run_dir / "manifest.json")["source_sha256"] == _checksum(run_dir)
 
 
+def data_checksum(run_dir: Path) -> str:
+    """Identifies the observed events in a run."""
+    return _checksum(run_dir)
+
+
 def _checksum(run_dir: Path) -> str:
     return hashlib.sha256((run_dir / "transactions.csv").read_bytes()).hexdigest()

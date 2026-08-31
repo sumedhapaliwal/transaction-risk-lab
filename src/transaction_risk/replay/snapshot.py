@@ -30,7 +30,7 @@ EVIDENCE_EVENTS_PER_ACCOUNT = 50
 
 def amounts(rows: pd.DataFrame) -> pd.Series:
     """Amounts in whole units of each row's own currency."""
-    return rows["amount_minor"] / rows["currency"].map(minor_units)
+    return rows["amount_minor"] / rows["currency"].map(minor_units).astype("int64")
 
 
 def visible(transactions: pd.DataFrame, as_of: pd.Timestamp) -> pd.DataFrame:
