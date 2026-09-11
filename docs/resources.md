@@ -13,9 +13,15 @@ other work running, so treat timings as indicative.
 
 The hub case sends half of all events to one account, so that account stays at the 1,000-event cap.
 
-Graph neural network on the 22,840-event demo data, same machine (`reports/demo-gnn/manifest.json`):
-14 training epochs and validation scoring took 19 seconds, scoring 9,438 events 0.9 seconds, and
-peak process memory was 476 MB. Larger inputs have not been measured.
+Neural models on the 22,840-event demo data, same machine (`reports/demo-neural/manifest.json`):
+
+| Model | Training | Scoring 9,438 events | Peak process MB |
+| --- | ---: | ---: | ---: |
+| Graph network (14 epochs run) | 17 s | 0.8 s | 473 |
+| Temporal memory model (8 epochs run) | 28 s | 1.9 s | 407 |
+
+Larger inputs have not been measured. Service latency under load is in
+[reports/load-test.md](../reports/load-test.md).
 
 What follows from this, and what does not:
 

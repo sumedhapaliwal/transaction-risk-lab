@@ -25,6 +25,7 @@ Average precision: sklearn average_precision_score (step-wise, not trapezoidal).
 | tabular | `tabular-13790b039c` | 0.551 | 0.443 to 0.654 | 0.0120 |
 | graph | `graph-f78b1a7973` | 0.623 | 0.500 to 0.737 | 0.0110 |
 | gnn | `gnn-9f93c941e8` | 0.416 | 0.320 to 0.507 | 0.0146 |
+| temporal | `temporal-14a8e6c5fe` | 0.339 | 0.246 to 0.445 | 0.0151 |
 
 Paired differences in average precision:
 
@@ -33,9 +34,13 @@ Paired differences in average precision:
 | tabular minus rules | +0.403 | +0.325 to +0.482 |
 | graph minus rules | +0.476 | +0.377 to +0.569 |
 | gnn minus rules | +0.268 | +0.180 to +0.336 |
+| temporal minus rules | +0.192 | +0.122 to +0.277 |
 | graph minus tabular | +0.073 | +0.027 to +0.106 |
 | gnn minus tabular | -0.135 | -0.252 to -0.036 |
+| temporal minus tabular | -0.211 | -0.306 to -0.113 |
 | gnn minus graph | -0.207 | -0.333 to -0.079 |
+| temporal minus graph | -0.284 | -0.396 to -0.165 |
+| temporal minus gnn | -0.076 | -0.143 to +0.021 |
 
 ## Model selection (validation data only)
 
@@ -45,6 +50,7 @@ Paired differences in average precision:
 | tabular | 250 iterations, rate 0.04, 15 leaves | 0.617 | yes |
 | graph | 250 iterations, rate 0.04, 15 leaves | 0.636 | yes |
 | gnn | one fixed setting, epoch 10 of 14 run | 0.392 | yes |
+| temporal | one fixed setting, epoch 7 of 8 run | 0.322 | yes |
 
 ## Operating points chosen on the validation window
 
@@ -58,6 +64,8 @@ Paired differences in average precision:
 | graph | capacity | 0.0759 | 229 | 0.332 | 0.809 | 153 |
 | gnn | f1 | 0.2058 | 160 | 0.312 | 0.532 | 110 |
 | gnn | capacity | 0.1161 | 264 | 0.246 | 0.691 | 199 |
+| temporal | f1 | 0.1910 | 172 | 0.337 | 0.617 | 114 |
+| temporal | capacity | 0.1350 | 246 | 0.252 | 0.660 | 184 |
 
 ## Review budget per 24-hour period (offline ranking)
 
@@ -79,6 +87,10 @@ Paired differences in average precision:
 | gnn | 10 | 180 | 0.283 | 0.543 |
 | gnn | 15 | 270 | 0.222 | 0.638 |
 | gnn | 30 | 540 | 0.152 | 0.872 |
+| temporal | 5 | 90 | 0.344 | 0.330 |
+| temporal | 10 | 180 | 0.283 | 0.543 |
+| temporal | 15 | 270 | 0.230 | 0.660 |
+| temporal | 30 | 540 | 0.152 | 0.872 |
 
 ## Recall by injected pattern (at the F1 threshold)
 
@@ -102,6 +114,10 @@ Pattern and episode identifiers come from the generator and are used only here.
 | gnn | scatter_gather | 36 | 0.500 | 4 of 4 |
 | gnn | cycle | 15 | 0.267 | 3 of 4 |
 | gnn | chain | 17 | 0.706 | 3 of 4 |
+| temporal | gather_scatter | 26 | 0.577 | 4 of 4 |
+| temporal | scatter_gather | 36 | 0.500 | 4 of 4 |
+| temporal | cycle | 15 | 0.933 | 4 of 4 |
+| temporal | chain | 17 | 0.647 | 3 of 4 |
 
 ## Accounts with and without history
 
@@ -115,6 +131,8 @@ Pattern and episode identifiers come from the generator and are used only here.
 | graph | source account has history | 4828 | 94 | 0.623 | 0.468 |
 | gnn | source account has no history | 9 | 0 | undefined | undefined |
 | gnn | source account has history | 4828 | 94 | 0.416 | 0.532 |
+| temporal | source account has no history | 9 | 0 | undefined | undefined |
+| temporal | source account has history | 4828 | 94 | 0.339 | 0.617 |
 
 ## Latency
 
@@ -122,9 +140,12 @@ Scope: computing the full feature set (the same for every model) plus one calibr
 
 The `gnn` row measures something else: sampling the neighbourhood from a prebuilt in-memory index plus one forward pass.
 
+The `temporal` row measures something else: throughput of one bucketed replay of the whole dataset; events are processed in buckets, so there is no per-event percentile.
+
 | Model | Events timed | p50 ms | p95 ms | Events per second |
 | --- | ---: | ---: | ---: | ---: |
-| rules | 500 | 0.963 | 1.299 | 1021.4 |
-| tabular | 500 | 2.977 | 3.863 | 329.8 |
-| graph | 500 | 2.947 | 3.919 | 331.6 |
-| gnn | 500 | 0.767 | 1.001 | 1267.9 |
+| rules | 500 | 1.087 | 1.714 | 862.1 |
+| tabular | 500 | 3.467 | 4.63 | 282.6 |
+| graph | 500 | 3.452 | 4.765 | 280.6 |
+| gnn | 500 | 0.891 | 1.675 | 1002.8 |
+| temporal | 22840 | None | None | 11757.5 |

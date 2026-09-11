@@ -87,6 +87,33 @@ reproduction of it or of its protocol.
 - **Reload.** The checkpoint is loaded with `weights_only=True`. Tests check that a reloaded model
   reproduces the saved scores and that removing later events does not change earlier scores.
 
+## Temporal memory model
+
+`models/temporal.py`, part of the same optional extra. TGN (Rossi et al.) is the reference; this is
+an adaptation with its own protocol.
+
+- **Order.** Time is cut into one-hour buckets. All events in a bucket are scored from the memory
+  and neighbour lists as they stood before the bucket, then the bucket is added. The paper instead
+  processes fixed-size batches. Scores may be up to an hour stale.
+- **Memory** is one vector per account, updated by a GRU from the averaged messages of a bucket. A
+  run starts from empty memory; checkpoints restore it exactly.
+- **Embedding** is one attention layer over an account's ten most recent neighbours, with the time
+  elapsed encoded by learned cosines.
+- **Labels** enter only the training loss. Replaying calibration and test history updates memory
+  without them.
+- **Training.** One fixed setting, at most 8 epochs, epoch chosen on the calibration window. The
+  best epoch is often at or next to the limit (7 of 8 in the demo run), so it may be undertrained;
+  the limit was not raised after held-out results had been read.
+
+## Delayed labels and ablations
+
+`configs/experiments.toml` fixed the matrix before it was run: generator seeds 7, 11 and 13; every
+label arriving exactly 0, 1, 3 or 7 days after its event; boosted trees under three schedules
+(train window only, fitted once at test start, refitted every 3 days); the temporal model with the
+train window, and without memory or without time encoding at a 3-day delay. Graph features are
+ablated by comparing `tabular` with `graph`. `evaluation/delayed.py` holds the rules for which
+labels each fit may use. Results: [reports/experiments](../reports/experiments/report.md).
+
 ## Change made after seeing held-out results
 
 The first version of the generator offset follow-on transfers in suspicious sequences by a random

@@ -1,0 +1,2949 @@
+{
+  "matrix": {
+    "seeds": [
+      7,
+      11,
+      13
+    ],
+    "label_delays_days": [
+      0,
+      1,
+      3,
+      7
+    ],
+    "refit_every_days": 3,
+    "ablation_delay_days": 3,
+    "review_per_day": 10,
+    "temporal": true
+  },
+  "command": "transaction-risk experiments --report-dir reports/experiments",
+  "summary": [
+    {
+      "model": "tabular",
+      "schedule": "train_window",
+      "delay_days": 0,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.5930615149882814,
+        "min": 0.561699017577198,
+        "max": 0.6436437941331564
+      },
+      "recall_top_k": {
+        "mean": 0.7127238074293988,
+        "min": 0.6702127659574468,
+        "max": 0.7790697674418605
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6159735098444569
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.4760489172473634
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "fixed_at_test_start",
+      "delay_days": 0,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6130245607733417,
+        "min": 0.5820098304525988,
+        "max": 0.6470507737761543
+      },
+      "recall_top_k": {
+        "mean": 0.7273956787069107,
+        "min": 0.6914893617021277,
+        "max": 0.7906976744186046
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6328325597504781
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.49537978878076405
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "periodic_refit",
+      "delay_days": 0,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6361142050902725,
+        "min": 0.6176799958991889,
+        "max": 0.6655099809007815
+      },
+      "recall_top_k": {
+        "mean": 0.7385067898180219,
+        "min": 0.6914893617021277,
+        "max": 0.7906976744186046
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6557784912803671
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.5506768997581704
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "train_window",
+      "delay_days": 0,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6720210013312462,
+        "min": 0.6361673135421192,
+        "max": 0.7210458290307845
+      },
+      "recall_top_k": {
+        "mean": 0.7348030861143182,
+        "min": 0.6914893617021277,
+        "max": 0.7906976744186046
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6716274301555124
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.8258844676190692
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "fixed_at_test_start",
+      "delay_days": 0,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6889397697861042,
+        "min": 0.6567449317887922,
+        "max": 0.7305707252603395
+      },
+      "recall_top_k": {
+        "mean": 0.7462440669268972,
+        "min": 0.6808510638297872,
+        "max": 0.8023255813953488
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6942753177841136
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.7910181708020229
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "periodic_refit",
+      "delay_days": 0,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6992736761041822,
+        "min": 0.6793138782229985,
+        "max": 0.7245428400277417
+      },
+      "recall_top_k": {
+        "mean": 0.7717118404896732,
+        "min": 0.723404255319149,
+        "max": 0.813953488372093
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.7019923366769326
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.8118399139584265
+      }
+    },
+    {
+      "model": "temporal",
+      "schedule": "train_window",
+      "delay_days": 0,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.31889327221200287,
+        "min": 0.2354094748452126,
+        "max": 0.3922705511680652
+      },
+      "recall_top_k": {
+        "mean": 0.511642567852365,
+        "min": 0.4777777777777778,
+        "max": 0.5465116279069767
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.3513926029415108
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.18089757637699738
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "train_window",
+      "delay_days": 1,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.5906115492707439,
+        "min": 0.5613145509047227,
+        "max": 0.6477730627739791
+      },
+      "recall_top_k": {
+        "mean": 0.7046419997434347,
+        "min": 0.6808510638297872,
+        "max": 0.7441860465116279
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6126733663035502
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.4740476571449924
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "fixed_at_test_start",
+      "delay_days": 1,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6118372046649542,
+        "min": 0.5852808944452114,
+        "max": 0.6442444109487717
+      },
+      "recall_top_k": {
+        "mean": 0.7130390162552459,
+        "min": 0.648936170212766,
+        "max": 0.7790697674418605
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6323218649892229
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.5064334093601132
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "periodic_refit",
+      "delay_days": 1,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6250201751425468,
+        "min": 0.5961680135752911,
+        "max": 0.6554156438297091
+      },
+      "recall_top_k": {
+        "mean": 0.7015833745670461,
+        "min": 0.648936170212766,
+        "max": 0.7558139534883721
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6460440106984581
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.5202720894429196
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "train_window",
+      "delay_days": 1,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6668381435674666,
+        "min": 0.626840096490074,
+        "max": 0.7103594314290922
+      },
+      "recall_top_k": {
+        "mean": 0.7391665292209577,
+        "min": 0.6702127659574468,
+        "max": 0.813953488372093
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6667473565498389
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.8183665908510221
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "fixed_at_test_start",
+      "delay_days": 1,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6897841094827445,
+        "min": 0.6597623427942862,
+        "max": 0.7429598031320406
+      },
+      "recall_top_k": {
+        "mean": 0.7389942639324133,
+        "min": 0.6702127659574468,
+        "max": 0.8023255813953488
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6956036230804375
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.7957920474587142
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "periodic_refit",
+      "delay_days": 1,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6881847901607873,
+        "min": 0.6736859573546132,
+        "max": 0.7154938896916564
+      },
+      "recall_top_k": {
+        "mean": 0.7683233456118166,
+        "min": 0.7021276595744681,
+        "max": 0.813953488372093
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6927960478717011
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.8049419347426594
+      }
+    },
+    {
+      "model": "temporal",
+      "schedule": "train_window",
+      "delay_days": 1,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.33285303855741116,
+        "min": 0.32054021915782177,
+        "max": 0.3397406988268711
+      },
+      "recall_top_k": {
+        "mean": 0.49580882218190486,
+        "min": 0.4777777777777778,
+        "max": 0.5212765957446809
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.35870075941604423
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.24038950920543523
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "train_window",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.5857963508293633,
+        "min": 0.5470788773014711,
+        "max": 0.64747163684622
+      },
+      "recall_top_k": {
+        "mean": 0.6790019608921143,
+        "min": 0.6382978723404256,
+        "max": 0.7209302325581395
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6062933300688235
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.49613601191081935
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "fixed_at_test_start",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6106320007585314,
+        "min": 0.5905574408253709,
+        "max": 0.6335369092279851
+      },
+      "recall_top_k": {
+        "mean": 0.7120494071508422,
+        "min": 0.6808510638297872,
+        "max": 0.7441860465116279
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6316487033897041
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.512331918357275
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "periodic_refit",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6119868437584138,
+        "min": 0.5855309999477527,
+        "max": 0.6362232976054011
+      },
+      "recall_top_k": {
+        "mean": 0.6940037018710944,
+        "min": 0.648936170212766,
+        "max": 0.7441860465116279
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6315015313640241
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.5281639313003941
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "train_window",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6592673284905157,
+        "min": 0.6305605821670122,
+        "max": 0.7068229637961901
+      },
+      "recall_top_k": {
+        "mean": 0.7090054428500743,
+        "min": 0.6595744680851063,
+        "max": 0.7674418604651163
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6600393003904014
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.8071033818759037
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "fixed_at_test_start",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6909157894825887,
+        "min": 0.666079690198397,
+        "max": 0.7295979576402615
+      },
+      "recall_top_k": {
+        "mean": 0.7388366595194897,
+        "min": 0.6808510638297872,
+        "max": 0.8023255813953488
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6973381372234413
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.770883155571249
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "periodic_refit",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6841437415712193,
+        "min": 0.6643750850958526,
+        "max": 0.7218784123662073
+      },
+      "recall_top_k": {
+        "mean": 0.7465739366283651,
+        "min": 0.6702127659574468,
+        "max": 0.813953488372093
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6900253107694407
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.7722409378574655
+      }
+    },
+    {
+      "model": "temporal",
+      "schedule": "train_window",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.33558653654425763,
+        "min": 0.28851667641640455,
+        "max": 0.4108471599416007
+      },
+      "recall_top_k": {
+        "mean": 0.4935822016969964,
+        "min": 0.46808510638297873,
+        "max": 0.5348837209302325
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.3662462906123815
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.2096163690698052
+      }
+    },
+    {
+      "model": "temporal_no_memory",
+      "schedule": "train_window",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.3606772924516302,
+        "min": 0.2857185216040029,
+        "max": 0.45750751532741124
+      },
+      "recall_top_k": {
+        "mean": 0.5647442593508897,
+        "min": 0.4888888888888889,
+        "max": 0.6627906976744186
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.3982184856920587
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.20597482767414318
+      }
+    },
+    {
+      "model": "temporal_no_time_encoding",
+      "schedule": "train_window",
+      "delay_days": 3,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.3300695105739666,
+        "min": 0.2470065593879007,
+        "max": 0.3984930772105256
+      },
+      "recall_top_k": {
+        "mean": 0.5268312349955101,
+        "min": 0.45555555555555555,
+        "max": 0.5930232558139535
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.3557682737090462
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.24336632706574862
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "train_window",
+      "delay_days": 7,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.5863332270014597,
+        "min": 0.5641213552681981,
+        "max": 0.6173906896794218
+      },
+      "recall_top_k": {
+        "mean": 0.6785291476533436,
+        "min": 0.6444444444444445,
+        "max": 0.7209302325581395
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6079606790219498
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.46044305810456065
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "fixed_at_test_start",
+      "delay_days": 7,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6147950944162863,
+        "min": 0.5930932296723977,
+        "max": 0.6463769047049287
+      },
+      "recall_top_k": {
+        "mean": 0.7093206516759213,
+        "min": 0.6382978723404256,
+        "max": 0.7674418604651163
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6378628392463517
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.5016515724784507
+      }
+    },
+    {
+      "model": "tabular",
+      "schedule": "periodic_refit",
+      "delay_days": 7,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6129772728752044,
+        "min": 0.5874082372137561,
+        "max": 0.6499931974508751
+      },
+      "recall_top_k": {
+        "mean": 0.7207909542397419,
+        "min": 0.648936170212766,
+        "max": 0.8023255813953488
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6351046798533652
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.4946456078539785
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "train_window",
+      "delay_days": 7,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6678484811374078,
+        "min": 0.6391193847493419,
+        "max": 0.7008813144345358
+      },
+      "recall_top_k": {
+        "mean": 0.7046419997434347,
+        "min": 0.6808510638297872,
+        "max": 0.7441860465116279
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6735920377496152
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.7663257356513937
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "fixed_at_test_start",
+      "delay_days": 7,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6879185012006831,
+        "min": 0.6650006146982177,
+        "max": 0.7274497589663482
+      },
+      "recall_top_k": {
+        "mean": 0.7602561988014734,
+        "min": 0.723404255319149,
+        "max": 0.7906976744186046
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6917744189540104
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.7987192890439619
+      }
+    },
+    {
+      "model": "graph",
+      "schedule": "periodic_refit",
+      "delay_days": 7,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.6833064684362787,
+        "min": 0.6566842288196291,
+        "max": 0.7260307491124514
+      },
+      "recall_top_k": {
+        "mean": 0.7423827588102699,
+        "min": 0.6914893617021277,
+        "max": 0.8023255813953488
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.6866868704173542
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.8016384656120652
+      }
+    },
+    {
+      "model": "temporal",
+      "schedule": "train_window",
+      "delay_days": 7,
+      "seeds": 3,
+      "average_precision": {
+        "mean": 0.3357535312540658,
+        "min": 0.24366953496939275,
+        "max": 0.41397817983071616
+      },
+      "recall_top_k": {
+        "mean": 0.5156908021331574,
+        "min": 0.4666666666666667,
+        "max": 0.5697674418604651
+      },
+      "seen_accounts": {
+        "positives": 243,
+        "events": 13339,
+        "mean_average_precision": 0.36151429305062205
+      },
+      "new_accounts": {
+        "positives": 27,
+        "events": 1073,
+        "mean_average_precision": 0.23507034238872965
+      }
+    }
+  ],
+  "seeds": [
+    {
+      "seed": 7,
+      "dataset_id": "synthetic-v1-seed7",
+      "events": 22840,
+      "positives": 547,
+      "censoring": [
+        {
+          "delay_days": 0,
+          "train_rows_not_yet_labelled_at_fit": 0,
+          "test_rows_unlabelled_at_end_of_data": 0,
+          "of_which_positive": 0
+        },
+        {
+          "delay_days": 1,
+          "train_rows_not_yet_labelled_at_fit": 289,
+          "test_rows_unlabelled_at_end_of_data": 271,
+          "of_which_positive": 0
+        },
+        {
+          "delay_days": 3,
+          "train_rows_not_yet_labelled_at_fit": 807,
+          "test_rows_unlabelled_at_end_of_data": 787,
+          "of_which_positive": 2
+        },
+        {
+          "delay_days": 7,
+          "train_rows_not_yet_labelled_at_fit": 1798,
+          "test_rows_unlabelled_at_end_of_data": 1842,
+          "of_which_positive": 19
+        }
+      ],
+      "runs": [
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.5738417332544897,
+          "precision_top_k": 0.35,
+          "recall_top_k": 0.6702127659574468,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6121325645442348
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.3963893454529045
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11760,
+          "positives_last_fit": 300
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 0,
+          "average_precision": 0.6100130780912718,
+          "precision_top_k": 0.3611111111111111,
+          "recall_top_k": 0.6914893617021277,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6395400789523044
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.45116899637674396
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16361,
+          "positives_last_fit": 409
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 0,
+          "average_precision": 0.6251526384708475,
+          "precision_top_k": 0.3611111111111111,
+          "recall_top_k": 0.6914893617021277,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6545471218136416
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.4892085373710787
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20411,
+          "positives_last_fit": 501
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.6361673135421192,
+          "precision_top_k": 0.3611111111111111,
+          "recall_top_k": 0.6914893617021277,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6439363383758692
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6719709554401585
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11760,
+          "positives_last_fit": 300
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 0,
+          "average_precision": 0.679503652309181,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.6808510638297872,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6946977694563845
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6770589660384347
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16361,
+          "positives_last_fit": 409
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 0,
+          "average_precision": 0.6793138782229985,
+          "precision_top_k": 0.37777777777777777,
+          "recall_top_k": 0.723404255319149,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6927686888203733
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6638032847069761
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20411,
+          "positives_last_fit": 501
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.3289997906227309,
+          "precision_top_k": 0.26666666666666666,
+          "recall_top_k": 0.5106382978723404,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.3755866300181841
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.20828189563477467
+          },
+          "labelled_rows_last_fit": 11760,
+          "positives_last_fit": 300,
+          "chosen_epoch": 6,
+          "validation_average_precision": 0.33650594009065077,
+          "fit_seconds": 27.6
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.5613145509047227,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.6808510638297872,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.5997272829284409
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.39465299637398266
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11471,
+          "positives_last_fit": 294
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 1,
+          "average_precision": 0.6059863086008794,
+          "precision_top_k": 0.3388888888888889,
+          "recall_top_k": 0.648936170212766,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6366564792490901
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.43383304385311816
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16113,
+          "positives_last_fit": 406
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 1,
+          "average_precision": 0.6234768680226402,
+          "precision_top_k": 0.3388888888888889,
+          "recall_top_k": 0.648936170212766,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6524128662650541
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.4845979529659522
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20154,
+          "positives_last_fit": 500
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.626840096490074,
+          "precision_top_k": 0.35,
+          "recall_top_k": 0.6702127659574468,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6358837187281249
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6791574241262865
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11471,
+          "positives_last_fit": 294
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 1,
+          "average_precision": 0.6666301825219062,
+          "precision_top_k": 0.35,
+          "recall_top_k": 0.6702127659574468,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6828798705748818
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6525408850408851
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16113,
+          "positives_last_fit": 406
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 1,
+          "average_precision": 0.6736859573546132,
+          "precision_top_k": 0.36666666666666664,
+          "recall_top_k": 0.7021276595744681,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.689146601672628
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6564175826856986
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20154,
+          "positives_last_fit": 500
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.3382781976875408,
+          "precision_top_k": 0.2722222222222222,
+          "recall_top_k": 0.5212765957446809,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.3763311440681323
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.22847922244641714
+          },
+          "labelled_rows_last_fit": 11471,
+          "positives_last_fit": 294,
+          "chosen_epoch": 5,
+          "validation_average_precision": 0.3183979285687968,
+          "fit_seconds": 25.8
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.5470788773014711,
+          "precision_top_k": 0.3333333333333333,
+          "recall_top_k": 0.6382978723404256,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.5827762411007148
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.3810491630298123
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 10953,
+          "positives_last_fit": 278
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 3,
+          "average_precision": 0.6078016522222384,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.6808510638297872,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6409138539082615
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.4436229934997938
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 15612,
+          "positives_last_fit": 388
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 3,
+          "average_precision": 0.6142062337220876,
+          "precision_top_k": 0.3388888888888889,
+          "recall_top_k": 0.648936170212766,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6438926639483862
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.48886698066622203
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 19654,
+          "positives_last_fit": 492
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.6305605821670122,
+          "precision_top_k": 0.34444444444444444,
+          "recall_top_k": 0.6595744680851063,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6434738992594473
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6543302205419307
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 10953,
+          "positives_last_fit": 278
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 3,
+          "average_precision": 0.6770697206091075,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.6808510638297872,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6932919040712844
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6628743697505564
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 15612,
+          "positives_last_fit": 388
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 3,
+          "average_precision": 0.6661777272515976,
+          "precision_top_k": 0.35,
+          "recall_top_k": 0.6702127659574468,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6832349471179215
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6654695300359186
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 19654,
+          "positives_last_fit": 492
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.28851667641640455,
+          "precision_top_k": 0.24444444444444444,
+          "recall_top_k": 0.46808510638297873,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.3293146537496038
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.16431515366996763
+          },
+          "labelled_rows_last_fit": 10953,
+          "positives_last_fit": 278,
+          "chosen_epoch": 4,
+          "validation_average_precision": 0.3261691622818952,
+          "fit_seconds": 21.3
+        },
+        {
+          "model": "temporal_no_memory",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.3388058404234767,
+          "precision_top_k": 0.2833333333333333,
+          "recall_top_k": 0.5425531914893617,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.3759958038517864
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.20758563561462057
+          },
+          "labelled_rows_last_fit": 10953,
+          "positives_last_fit": 278,
+          "chosen_epoch": 6,
+          "validation_average_precision": 0.3546493774408041,
+          "fit_seconds": 14.5
+        },
+        {
+          "model": "temporal_no_time_encoding",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.34470889512347347,
+          "precision_top_k": 0.2777777777777778,
+          "recall_top_k": 0.5319148936170213,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.37165835501350664
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.2784820598753389
+          },
+          "labelled_rows_last_fit": 10953,
+          "positives_last_fit": 278,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.3377234843915823,
+          "fit_seconds": 23.3
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.5641213552681981,
+          "precision_top_k": 0.35,
+          "recall_top_k": 0.6702127659574468,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6002833761604972
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.3919928248329299
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 9962,
+          "positives_last_fit": 259
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 7,
+          "average_precision": 0.6049151488715324,
+          "precision_top_k": 0.3333333333333333,
+          "recall_top_k": 0.6382978723404256,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6431531800971722
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.42003618234211293
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 14572,
+          "positives_last_fit": 370
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 7,
+          "average_precision": 0.6015303839609819,
+          "precision_top_k": 0.3388888888888889,
+          "recall_top_k": 0.648936170212766,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6390929926594803
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.4303279774461202
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 18485,
+          "positives_last_fit": 465
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.6391193847493419,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.6808510638297872,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6552423526429867
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6933241319754478
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 9962,
+          "positives_last_fit": 259
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 7,
+          "average_precision": 0.6713051299374836,
+          "precision_top_k": 0.37777777777777777,
+          "recall_top_k": 0.723404255319149,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6822582486112293
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6900311706805164
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 14572,
+          "positives_last_fit": 370
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 7,
+          "average_precision": 0.6672044273767561,
+          "precision_top_k": 0.3611111111111111,
+          "recall_top_k": 0.6914893617021277,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.6771554291473649
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.6986473015945006
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 18485,
+          "positives_last_fit": 465
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.3496128789620885,
+          "precision_top_k": 0.26666666666666666,
+          "recall_top_k": 0.5106382978723404,
+          "seen_accounts": {
+            "events": 4424,
+            "positives": 76,
+            "average_precision": 0.3820923971008811
+          },
+          "new_accounts": {
+            "events": 413,
+            "positives": 18,
+            "average_precision": 0.224964571010551
+          },
+          "labelled_rows_last_fit": 9962,
+          "positives_last_fit": 259,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.37160144472051054,
+          "fit_seconds": 22.6
+        }
+      ],
+      "matrix": {
+        "seeds": [
+          7,
+          11,
+          13
+        ],
+        "label_delays_days": [
+          0,
+          1,
+          3,
+          7
+        ],
+        "refit_every_days": 3,
+        "ablation_delay_days": 3,
+        "review_per_day": 10,
+        "temporal": true
+      },
+      "environment": {
+        "created_utc": "2026-12-27T07:19:56+00:00",
+        "code_revision": "feaee25c81d23dbac6c109c4c8e0a40363d2385f",
+        "dependencies": {
+          "python": "3.12.13",
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scikit-learn": "1.10.0",
+          "networkx": "3.7",
+          "plotly": "7.3.0",
+          "streamlit": "1.69.0",
+          "torch": "2.10.0",
+          "torch-geometric": "2.8.1"
+        },
+        "hardware": {
+          "system": "Windows 11",
+          "machine": "AMD64",
+          "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+          "logical_cpus": 12,
+          "omp_num_threads": "2"
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "dataset_id": "synthetic-v1-seed11",
+      "events": 22733,
+      "positives": 535,
+      "censoring": [
+        {
+          "delay_days": 0,
+          "train_rows_not_yet_labelled_at_fit": 0,
+          "test_rows_unlabelled_at_end_of_data": 0,
+          "of_which_positive": 0
+        },
+        {
+          "delay_days": 1,
+          "train_rows_not_yet_labelled_at_fit": 252,
+          "test_rows_unlabelled_at_end_of_data": 256,
+          "of_which_positive": 0
+        },
+        {
+          "delay_days": 3,
+          "train_rows_not_yet_labelled_at_fit": 789,
+          "test_rows_unlabelled_at_end_of_data": 754,
+          "of_which_positive": 2
+        },
+        {
+          "delay_days": 7,
+          "train_rows_not_yet_labelled_at_fit": 1839,
+          "test_rows_unlabelled_at_end_of_data": 1751,
+          "of_which_positive": 17
+        }
+      ],
+      "runs": [
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.6436437941331564,
+          "precision_top_k": 0.37222222222222223,
+          "recall_top_k": 0.7790697674418605,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6676074657630469
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11639,
+          "positives_last_fit": 299
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 0,
+          "average_precision": 0.6470507737761543,
+          "precision_top_k": 0.37777777777777777,
+          "recall_top_k": 0.7906976744186046,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6723860880504235
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16265,
+          "positives_last_fit": 410
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 0,
+          "average_precision": 0.6655099809007815,
+          "precision_top_k": 0.37777777777777777,
+          "recall_top_k": 0.7906976744186046,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6894518113457073
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20352,
+          "positives_last_fit": 494
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.7210458290307845,
+          "precision_top_k": 0.37777777777777777,
+          "recall_top_k": 0.7906976744186046,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7352299199357526
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11639,
+          "positives_last_fit": 299
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 0,
+          "average_precision": 0.7305707252603395,
+          "precision_top_k": 0.38333333333333336,
+          "recall_top_k": 0.8023255813953488,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7458516300746597
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16265,
+          "positives_last_fit": 410
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 0,
+          "average_precision": 0.7245428400277417,
+          "precision_top_k": 0.3888888888888889,
+          "recall_top_k": 0.813953488372093,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7359655170497207
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20352,
+          "positives_last_fit": 494
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.3922705511680652,
+          "precision_top_k": 0.2611111111111111,
+          "recall_top_k": 0.5465116279069767,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.43114645930564727
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "labelled_rows_last_fit": 11639,
+          "positives_last_fit": 299,
+          "chosen_epoch": 4,
+          "validation_average_precision": 0.3887710012334293,
+          "fit_seconds": 22.1
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.6477730627739791,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.7441860465116279,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6688342261106037
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11387,
+          "positives_last_fit": 293
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 1,
+          "average_precision": 0.6442444109487717,
+          "precision_top_k": 0.37222222222222223,
+          "recall_top_k": 0.7790697674418605,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6694425696185518
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16023,
+          "positives_last_fit": 407
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 1,
+          "average_precision": 0.6554156438297091,
+          "precision_top_k": 0.3611111111111111,
+          "recall_top_k": 0.7558139534883721,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6787531113617622
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20093,
+          "positives_last_fit": 493
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.7103594314290922,
+          "precision_top_k": 0.3888888888888889,
+          "recall_top_k": 0.813953488372093,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7240365799414449
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11387,
+          "positives_last_fit": 293
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 1,
+          "average_precision": 0.7429598031320406,
+          "precision_top_k": 0.38333333333333336,
+          "recall_top_k": 0.8023255813953488,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7582743614518381
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16023,
+          "positives_last_fit": 407
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 1,
+          "average_precision": 0.7154938896916564,
+          "precision_top_k": 0.3888888888888889,
+          "recall_top_k": 0.813953488372093,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7299181223279645
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20093,
+          "positives_last_fit": 493
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.3397406988268711,
+          "precision_top_k": 0.23333333333333334,
+          "recall_top_k": 0.4883720930232558,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.3684859089615506
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "labelled_rows_last_fit": 11387,
+          "positives_last_fit": 293,
+          "chosen_epoch": 6,
+          "validation_average_precision": 0.4058887708589815,
+          "fit_seconds": 24.8
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.64747163684622,
+          "precision_top_k": 0.34444444444444444,
+          "recall_top_k": 0.7209302325581395,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6698349085932528
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 10850,
+          "positives_last_fit": 273
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 3,
+          "average_precision": 0.6335369092279851,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.7441860465116279,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6585145943461842
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 15553,
+          "positives_last_fit": 397
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 3,
+          "average_precision": 0.6362232976054011,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.7441860465116279,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6600421976207019
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 19590,
+          "positives_last_fit": 487
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.7068229637961901,
+          "precision_top_k": 0.36666666666666664,
+          "recall_top_k": 0.7674418604651163,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7173525158105618
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 10850,
+          "positives_last_fit": 273
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 3,
+          "average_precision": 0.7295979576402615,
+          "precision_top_k": 0.38333333333333336,
+          "recall_top_k": 0.8023255813953488,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7461290941406581
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 15553,
+          "positives_last_fit": 397
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 3,
+          "average_precision": 0.7218784123662073,
+          "precision_top_k": 0.3888888888888889,
+          "recall_top_k": 0.813953488372093,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.736251408073982
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 19590,
+          "positives_last_fit": 487
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.4108471599416007,
+          "precision_top_k": 0.25555555555555554,
+          "recall_top_k": 0.5348837209302325,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.44849294040921506
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "labelled_rows_last_fit": 10850,
+          "positives_last_fit": 273,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.385600435471878,
+          "fit_seconds": 24.2
+        },
+        {
+          "model": "temporal_no_memory",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.45750751532741124,
+          "precision_top_k": 0.31666666666666665,
+          "recall_top_k": 0.6627906976744186,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.5159246226956576
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "labelled_rows_last_fit": 10850,
+          "positives_last_fit": 273,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.4423535951675292,
+          "fit_seconds": 15.1
+        },
+        {
+          "model": "temporal_no_time_encoding",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.3984930772105256,
+          "precision_top_k": 0.2833333333333333,
+          "recall_top_k": 0.5930232558139535,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.43685656789191735
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "labelled_rows_last_fit": 10850,
+          "positives_last_fit": 273,
+          "chosen_epoch": 5,
+          "validation_average_precision": 0.3765649870565779,
+          "fit_seconds": 23.6
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.6173906896794218,
+          "precision_top_k": 0.34444444444444444,
+          "recall_top_k": 0.7209302325581395,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6399683483589433
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 9800,
+          "positives_last_fit": 246
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 7,
+          "average_precision": 0.6463769047049287,
+          "precision_top_k": 0.36666666666666664,
+          "recall_top_k": 0.7674418604651163,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6674607715023858
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 14446,
+          "positives_last_fit": 365
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 7,
+          "average_precision": 0.6499931974508751,
+          "precision_top_k": 0.38333333333333336,
+          "recall_top_k": 0.8023255813953488,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.6727349293899919
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 18521,
+          "positives_last_fit": 460
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.7008813144345358,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.7441860465116279,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7133267149717135
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 9800,
+          "positives_last_fit": 246
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 7,
+          "average_precision": 0.7274497589663482,
+          "precision_top_k": 0.37777777777777777,
+          "recall_top_k": 0.7906976744186046,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7434085794524766
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 14446,
+          "positives_last_fit": 365
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 7,
+          "average_precision": 0.7260307491124514,
+          "precision_top_k": 0.38333333333333336,
+          "recall_top_k": 0.8023255813953488,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.7416954843169264
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 18521,
+          "positives_last_fit": 460
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.41397817983071616,
+          "precision_top_k": 0.2722222222222222,
+          "recall_top_k": 0.5697674418604651,
+          "seen_accounts": {
+            "events": 4512,
+            "positives": 86,
+            "average_precision": 0.448210840904021
+          },
+          "new_accounts": {
+            "events": 329,
+            "positives": 0,
+            "average_precision": null
+          },
+          "labelled_rows_last_fit": 9800,
+          "positives_last_fit": 246,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.380239433629579,
+          "fit_seconds": 22.9
+        }
+      ],
+      "matrix": {
+        "seeds": [
+          7,
+          11,
+          13
+        ],
+        "label_delays_days": [
+          0,
+          1,
+          3,
+          7
+        ],
+        "refit_every_days": 3,
+        "ablation_delay_days": 3,
+        "review_per_day": 10,
+        "temporal": true
+      },
+      "environment": {
+        "created_utc": "2026-12-27T07:32:31+00:00",
+        "code_revision": "e4e91b028019c4399809f636e6c21d273eb8a03e",
+        "dependencies": {
+          "python": "3.12.13",
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scikit-learn": "1.10.0",
+          "networkx": "3.7",
+          "plotly": "7.3.0",
+          "streamlit": "1.69.0",
+          "torch": "2.10.0",
+          "torch-geometric": "2.8.1"
+        },
+        "hardware": {
+          "system": "Windows 11",
+          "machine": "AMD64",
+          "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+          "logical_cpus": 12,
+          "omp_num_threads": "2"
+        }
+      }
+    },
+    {
+      "seed": 13,
+      "dataset_id": "synthetic-v1-seed13",
+      "events": 22799,
+      "positives": 556,
+      "censoring": [
+        {
+          "delay_days": 0,
+          "train_rows_not_yet_labelled_at_fit": 0,
+          "test_rows_unlabelled_at_end_of_data": 0,
+          "of_which_positive": 0
+        },
+        {
+          "delay_days": 1,
+          "train_rows_not_yet_labelled_at_fit": 242,
+          "test_rows_unlabelled_at_end_of_data": 255,
+          "of_which_positive": 0
+        },
+        {
+          "delay_days": 3,
+          "train_rows_not_yet_labelled_at_fit": 790,
+          "test_rows_unlabelled_at_end_of_data": 821,
+          "of_which_positive": 0
+        },
+        {
+          "delay_days": 7,
+          "train_rows_not_yet_labelled_at_fit": 1831,
+          "test_rows_unlabelled_at_end_of_data": 1830,
+          "of_which_positive": 21
+        }
+      ],
+      "runs": [
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.561699017577198,
+          "precision_top_k": 0.34444444444444444,
+          "recall_top_k": 0.6888888888888889,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.568180499226089
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5557084890418224
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11884,
+          "positives_last_fit": 319
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 0,
+          "average_precision": 0.5820098304525988,
+          "precision_top_k": 0.35,
+          "recall_top_k": 0.7,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.5865715122487069
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5395905811847841
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16468,
+          "positives_last_fit": 423
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 0,
+          "average_precision": 0.6176799958991889,
+          "precision_top_k": 0.36666666666666664,
+          "recall_top_k": 0.7333333333333333,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6233365406817524
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.6121452621452621
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20380,
+          "positives_last_fit": 513
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.6588498614208348,
+          "precision_top_k": 0.3611111111111111,
+          "recall_top_k": 0.7222222222222222,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6357160321549153
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.9797979797979799
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11884,
+          "positives_last_fit": 319
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 0,
+          "average_precision": 0.6567449317887922,
+          "precision_top_k": 0.37777777777777777,
+          "recall_top_k": 0.7555555555555555,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6422765538212964
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.904977375565611
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16468,
+          "positives_last_fit": 423
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 0,
+          "average_precision": 0.6939643100618067,
+          "precision_top_k": 0.3888888888888889,
+          "recall_top_k": 0.7777777777777778,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6772428041607037
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.9598765432098768
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20380,
+          "positives_last_fit": 513
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 0,
+          "average_precision": 0.2354094748452126,
+          "precision_top_k": 0.2388888888888889,
+          "recall_top_k": 0.4777777777777778,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.24744471950070104
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.15351325711922006
+          },
+          "labelled_rows_last_fit": 11884,
+          "positives_last_fit": 319,
+          "chosen_epoch": 5,
+          "validation_average_precision": 0.3614448631125265,
+          "fit_seconds": 26.1
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.5627470341335299,
+          "precision_top_k": 0.34444444444444444,
+          "recall_top_k": 0.6888888888888889,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.5694585898716059
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5534423179160022
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11642,
+          "positives_last_fit": 314
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 1,
+          "average_precision": 0.5852808944452114,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.7111111111111111,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.5908665461000271
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5790337748671082
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16205,
+          "positives_last_fit": 417
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 1,
+          "average_precision": 0.5961680135752911,
+          "precision_top_k": 0.35,
+          "recall_top_k": 0.7,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.606966054468558
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5559462259198871
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20096,
+          "positives_last_fit": 511
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.6633149027832339,
+          "precision_top_k": 0.36666666666666664,
+          "recall_top_k": 0.7333333333333333,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6403217709799467
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.9575757575757577
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11642,
+          "positives_last_fit": 314
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 1,
+          "average_precision": 0.6597623427942862,
+          "precision_top_k": 0.37222222222222223,
+          "recall_top_k": 0.7444444444444445,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6456566372145929
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.9390432098765433
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 16205,
+          "positives_last_fit": 417
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 1,
+          "average_precision": 0.6753745234360923,
+          "precision_top_k": 0.39444444444444443,
+          "recall_top_k": 0.7888888888888889,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6593234196145108
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.9534662867996202
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 20096,
+          "positives_last_fit": 511
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 1,
+          "average_precision": 0.32054021915782177,
+          "precision_top_k": 0.2388888888888889,
+          "recall_top_k": 0.4777777777777778,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.3312852252184497
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.25229979596445334
+          },
+          "labelled_rows_last_fit": 11642,
+          "positives_last_fit": 314,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.3926734631099225,
+          "fit_seconds": 25.7
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.5628385383403989,
+          "precision_top_k": 0.3388888888888889,
+          "recall_top_k": 0.6777777777777778,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.566268840512503
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.6112228607918264
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11094,
+          "positives_last_fit": 294
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 3,
+          "average_precision": 0.5905574408253709,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.7111111111111111,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.5955176619146665
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5810408432147562
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 15688,
+          "positives_last_fit": 405
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 3,
+          "average_precision": 0.5855309999477527,
+          "precision_top_k": 0.34444444444444444,
+          "recall_top_k": 0.6888888888888889,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.5905697325229845
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5674608819345661
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 19625,
+          "positives_last_fit": 500
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.640418439508345,
+          "precision_top_k": 0.35,
+          "recall_top_k": 0.7,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6192914861011952
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.9598765432098768
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 11094,
+          "positives_last_fit": 294
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 3,
+          "average_precision": 0.666079690198397,
+          "precision_top_k": 0.36666666666666664,
+          "recall_top_k": 0.7333333333333333,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6525934134583814
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.8788919413919416
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 15688,
+          "positives_last_fit": 405
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 3,
+          "average_precision": 0.6643750850958526,
+          "precision_top_k": 0.37777777777777777,
+          "recall_top_k": 0.7555555555555555,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.650589577116419
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.8790123456790124
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 19625,
+          "positives_last_fit": 500
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.3073957732747676,
+          "precision_top_k": 0.2388888888888889,
+          "recall_top_k": 0.4777777777777778,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.3209312776783256
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.25491758446964274
+          },
+          "labelled_rows_last_fit": 11094,
+          "positives_last_fit": 294,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.3984154040891246,
+          "fit_seconds": 24.8
+        },
+        {
+          "model": "temporal_no_memory",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.2857185216040029,
+          "precision_top_k": 0.24444444444444444,
+          "recall_top_k": 0.4888888888888889,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.3027350305287321
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.2043640197336658
+          },
+          "labelled_rows_last_fit": 11094,
+          "positives_last_fit": 294,
+          "chosen_epoch": 4,
+          "validation_average_precision": 0.42621759546955534,
+          "fit_seconds": 13.2
+        },
+        {
+          "model": "temporal_no_time_encoding",
+          "schedule": "train_window",
+          "delay_days": 3,
+          "average_precision": 0.2470065593879007,
+          "precision_top_k": 0.22777777777777777,
+          "recall_top_k": 0.45555555555555555,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.25878989822171455
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.20825059425615836
+          },
+          "labelled_rows_last_fit": 11094,
+          "positives_last_fit": 294,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.32732965993988666,
+          "fit_seconds": 24.1
+        },
+        {
+          "model": "tabular",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.5774876360567595,
+          "precision_top_k": 0.32222222222222224,
+          "recall_top_k": 0.6444444444444445,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.5836303125464088
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5288932913761915
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 10053,
+          "positives_last_fit": 272
+        },
+        {
+          "model": "tabular",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 7,
+          "average_precision": 0.5930932296723977,
+          "precision_top_k": 0.3611111111111111,
+          "recall_top_k": 0.7222222222222222,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6029745661394971
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5832669626147886
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 14621,
+          "positives_last_fit": 381
+        },
+        {
+          "model": "tabular",
+          "schedule": "periodic_refit",
+          "delay_days": 7,
+          "average_precision": 0.5874082372137561,
+          "precision_top_k": 0.35555555555555557,
+          "recall_top_k": 0.7111111111111111,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.5934861175106233
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.5589632382618368
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 18609,
+          "positives_last_fit": 473
+        },
+        {
+          "model": "graph",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.6635447442283453,
+          "precision_top_k": 0.34444444444444444,
+          "recall_top_k": 0.6888888888888889,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6522070456341453
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.8393273393273395
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 10053,
+          "positives_last_fit": 272
+        },
+        {
+          "model": "graph",
+          "schedule": "fixed_at_test_start",
+          "delay_days": 7,
+          "average_precision": 0.6650006146982177,
+          "precision_top_k": 0.38333333333333336,
+          "recall_top_k": 0.7666666666666667,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6496564287983253
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.9074074074074074
+          },
+          "fits": 1,
+          "labelled_rows_last_fit": 14621,
+          "positives_last_fit": 381
+        },
+        {
+          "model": "graph",
+          "schedule": "periodic_refit",
+          "delay_days": 7,
+          "average_precision": 0.6566842288196291,
+          "precision_top_k": 0.36666666666666664,
+          "recall_top_k": 0.7333333333333333,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.6412096977877714
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.9046296296296297
+          },
+          "fits": 6,
+          "labelled_rows_last_fit": 18609,
+          "positives_last_fit": 473
+        },
+        {
+          "model": "temporal",
+          "schedule": "train_window",
+          "delay_days": 7,
+          "average_precision": 0.24366953496939275,
+          "precision_top_k": 0.23333333333333334,
+          "recall_top_k": 0.4666666666666667,
+          "seen_accounts": {
+            "events": 4403,
+            "positives": 81,
+            "average_precision": 0.2542396411469639
+          },
+          "new_accounts": {
+            "events": 331,
+            "positives": 9,
+            "average_precision": 0.24517611376690826
+          },
+          "labelled_rows_last_fit": 10053,
+          "positives_last_fit": 272,
+          "chosen_epoch": 8,
+          "validation_average_precision": 0.32841136150845907,
+          "fit_seconds": 23.2
+        }
+      ],
+      "matrix": {
+        "seeds": [
+          7,
+          11,
+          13
+        ],
+        "label_delays_days": [
+          0,
+          1,
+          3,
+          7
+        ],
+        "refit_every_days": 3,
+        "ablation_delay_days": 3,
+        "review_per_day": 10,
+        "temporal": true
+      },
+      "environment": {
+        "created_utc": "2026-12-27T07:35:37+00:00",
+        "code_revision": "e4e91b028019c4399809f636e6c21d273eb8a03e",
+        "dependencies": {
+          "python": "3.12.13",
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scikit-learn": "1.10.0",
+          "networkx": "3.7",
+          "plotly": "7.3.0",
+          "streamlit": "1.69.0",
+          "torch": "2.10.0",
+          "torch-geometric": "2.8.1"
+        },
+        "hardware": {
+          "system": "Windows 11",
+          "machine": "AMD64",
+          "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+          "logical_cpus": 12,
+          "omp_num_threads": "2"
+        }
+      }
+    }
+  ]
+}

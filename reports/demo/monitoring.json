@@ -1,0 +1,674 @@
+{
+  "dataset": "synthetic-v1-seed7",
+  "reference": {
+    "from": "2025-02-10T00:00:00+00:00",
+    "to_exclusive": "2025-02-24T00:00:00+00:00",
+    "quality": {
+      "events": 3514,
+      "events_per_day": 251.0,
+      "repeated_content_rows": 0,
+      "self_transfers": 0,
+      "share_source_without_history": 0.0022766078542970974,
+      "share_destination_without_history": 0.0008537279453614115
+    }
+  },
+  "score_reference": "calibration window",
+  "levels": {
+    "moderate": 0.1,
+    "large": 0.25
+  },
+  "windows": [
+    {
+      "from": "2025-02-24T00:00:00+00:00",
+      "to_exclusive": "2025-03-05T00:00:00+00:00",
+      "quality": {
+        "events": 2246,
+        "events_per_day": 249.6,
+        "repeated_content_rows": 0,
+        "self_transfers": 0,
+        "share_source_without_history": 0.0026714158504007124,
+        "share_destination_without_history": 0.0013357079252003562
+      },
+      "drift": {
+        "amount": {
+          "psi": 0.0065,
+          "level": "stable"
+        },
+        "src_out_count_1d": {
+          "psi": 0.0001,
+          "level": "stable"
+        },
+        "src_out_count_7d": {
+          "psi": 0.0024,
+          "level": "stable"
+        },
+        "src_out_count_30d": {
+          "psi": 0.0029,
+          "level": "stable"
+        },
+        "src_out_sum_7d": {
+          "psi": 0.0129,
+          "level": "stable"
+        },
+        "src_in_count_7d": {
+          "psi": 0.0069,
+          "level": "stable"
+        },
+        "src_in_sum_2d": {
+          "psi": 0.0005,
+          "level": "stable"
+        },
+        "src_inflow_to_amount_2d": {
+          "psi": 0.001,
+          "level": "stable"
+        },
+        "src_mean_out_amount_30d": {
+          "psi": 0.0086,
+          "level": "stable"
+        },
+        "amount_to_src_mean": {
+          "psi": 0.0065,
+          "level": "stable"
+        },
+        "src_seconds_since_activity": {
+          "psi": 0.0071,
+          "level": "stable"
+        },
+        "src_is_new": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "dst_in_count_1d": {
+          "psi": 0.0082,
+          "level": "stable"
+        },
+        "dst_in_count_7d": {
+          "psi": 0.0101,
+          "level": "stable"
+        },
+        "dst_in_count_30d": {
+          "psi": 0.0246,
+          "level": "stable"
+        },
+        "dst_in_sum_7d": {
+          "psi": 0.0133,
+          "level": "stable"
+        },
+        "dst_out_count_7d": {
+          "psi": 0.0034,
+          "level": "stable"
+        },
+        "dst_out_sum_2d": {
+          "psi": 0.0025,
+          "level": "stable"
+        },
+        "dst_seconds_since_activity": {
+          "psi": 0.0039,
+          "level": "stable"
+        },
+        "dst_is_new": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_unique_out_30d": {
+          "psi": 0.0055,
+          "level": "stable"
+        },
+        "src_unique_in_2d": {
+          "psi": 0.0006,
+          "level": "stable"
+        },
+        "src_unique_in_7d": {
+          "psi": 0.0084,
+          "level": "stable"
+        },
+        "dst_unique_in_2d": {
+          "psi": 0.0012,
+          "level": "stable"
+        },
+        "dst_unique_in_7d": {
+          "psi": 0.0101,
+          "level": "stable"
+        },
+        "dst_unique_out_30d": {
+          "psi": 0.0049,
+          "level": "stable"
+        },
+        "pair_count_30d": {
+          "psi": 0.0005,
+          "level": "stable"
+        },
+        "is_new_pair": {
+          "psi": 0.0005,
+          "level": "stable"
+        },
+        "reverse_pair_count_30d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "common_neighbours_30d": {
+          "psi": 0.0007,
+          "level": "stable"
+        },
+        "paths_dst_to_src_2hop_7d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "paths_dst_to_src_3hop_7d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_upstream_accounts_7d": {
+          "psi": 0.0008,
+          "level": "stable"
+        },
+        "dst_shared_upstream_7d": {
+          "psi": 0.0032,
+          "level": "stable"
+        },
+        "payment_type": {
+          "psi": 0.0036,
+          "level": "stable"
+        },
+        "currency": {
+          "psi": 0.0,
+          "level": "stable"
+        }
+      },
+      "score_drift": {
+        "graph": 0.0,
+        "rules": 0.0,
+        "tabular": 0.0
+      }
+    },
+    {
+      "from": "2025-03-05T00:00:00+00:00",
+      "to_exclusive": "2025-03-14T00:00:00+00:00",
+      "quality": {
+        "events": 2355,
+        "events_per_day": 261.7,
+        "repeated_content_rows": 0,
+        "self_transfers": 0,
+        "share_source_without_history": 0.004670912951167728,
+        "share_destination_without_history": 0.003397027600849257
+      },
+      "drift": {
+        "amount": {
+          "psi": 0.0117,
+          "level": "stable"
+        },
+        "src_out_count_1d": {
+          "psi": 0.0011,
+          "level": "stable"
+        },
+        "src_out_count_7d": {
+          "psi": 0.0025,
+          "level": "stable"
+        },
+        "src_out_count_30d": {
+          "psi": 0.0148,
+          "level": "stable"
+        },
+        "src_out_sum_7d": {
+          "psi": 0.0108,
+          "level": "stable"
+        },
+        "src_in_count_7d": {
+          "psi": 0.0054,
+          "level": "stable"
+        },
+        "src_in_sum_2d": {
+          "psi": 0.0004,
+          "level": "stable"
+        },
+        "src_inflow_to_amount_2d": {
+          "psi": 0.0004,
+          "level": "stable"
+        },
+        "src_mean_out_amount_30d": {
+          "psi": 0.0131,
+          "level": "stable"
+        },
+        "amount_to_src_mean": {
+          "psi": 0.0057,
+          "level": "stable"
+        },
+        "src_seconds_since_activity": {
+          "psi": 0.0119,
+          "level": "stable"
+        },
+        "src_is_new": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "dst_in_count_1d": {
+          "psi": 0.0025,
+          "level": "stable"
+        },
+        "dst_in_count_7d": {
+          "psi": 0.0149,
+          "level": "stable"
+        },
+        "dst_in_count_30d": {
+          "psi": 0.035,
+          "level": "stable"
+        },
+        "dst_in_sum_7d": {
+          "psi": 0.0085,
+          "level": "stable"
+        },
+        "dst_out_count_7d": {
+          "psi": 0.004,
+          "level": "stable"
+        },
+        "dst_out_sum_2d": {
+          "psi": 0.0019,
+          "level": "stable"
+        },
+        "dst_seconds_since_activity": {
+          "psi": 0.0069,
+          "level": "stable"
+        },
+        "dst_is_new": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_unique_out_30d": {
+          "psi": 0.0165,
+          "level": "stable"
+        },
+        "src_unique_in_2d": {
+          "psi": 0.0005,
+          "level": "stable"
+        },
+        "src_unique_in_7d": {
+          "psi": 0.0059,
+          "level": "stable"
+        },
+        "dst_unique_in_2d": {
+          "psi": 0.0019,
+          "level": "stable"
+        },
+        "dst_unique_in_7d": {
+          "psi": 0.0163,
+          "level": "stable"
+        },
+        "dst_unique_out_30d": {
+          "psi": 0.0174,
+          "level": "stable"
+        },
+        "pair_count_30d": {
+          "psi": 0.0003,
+          "level": "stable"
+        },
+        "is_new_pair": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "reverse_pair_count_30d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "common_neighbours_30d": {
+          "psi": 0.0012,
+          "level": "stable"
+        },
+        "paths_dst_to_src_2hop_7d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "paths_dst_to_src_3hop_7d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_upstream_accounts_7d": {
+          "psi": 0.0016,
+          "level": "stable"
+        },
+        "dst_shared_upstream_7d": {
+          "psi": 0.0059,
+          "level": "stable"
+        },
+        "payment_type": {
+          "psi": 0.0018,
+          "level": "stable"
+        },
+        "currency": {
+          "psi": 0.0,
+          "level": "stable"
+        }
+      },
+      "score_drift": {
+        "graph": 0.0235,
+        "rules": 0.0001,
+        "tabular": 0.0149
+      }
+    },
+    {
+      "from": "2025-03-14T00:00:00+00:00",
+      "to_exclusive": "2025-03-23T00:00:00+00:00",
+      "quality": {
+        "events": 2424,
+        "events_per_day": 269.3,
+        "repeated_content_rows": 0,
+        "self_transfers": 0,
+        "share_source_without_history": 0.0033003300330033004,
+        "share_destination_without_history": 0.004537953795379538
+      },
+      "drift": {
+        "amount": {
+          "psi": 0.0041,
+          "level": "stable"
+        },
+        "src_out_count_1d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_out_count_7d": {
+          "psi": 0.0057,
+          "level": "stable"
+        },
+        "src_out_count_30d": {
+          "psi": 0.0141,
+          "level": "stable"
+        },
+        "src_out_sum_7d": {
+          "psi": 0.0142,
+          "level": "stable"
+        },
+        "src_in_count_7d": {
+          "psi": 0.0033,
+          "level": "stable"
+        },
+        "src_in_sum_2d": {
+          "psi": 0.0014,
+          "level": "stable"
+        },
+        "src_inflow_to_amount_2d": {
+          "psi": 0.0009,
+          "level": "stable"
+        },
+        "src_mean_out_amount_30d": {
+          "psi": 0.0136,
+          "level": "stable"
+        },
+        "amount_to_src_mean": {
+          "psi": 0.0056,
+          "level": "stable"
+        },
+        "src_seconds_since_activity": {
+          "psi": 0.0073,
+          "level": "stable"
+        },
+        "src_is_new": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "dst_in_count_1d": {
+          "psi": 0.0011,
+          "level": "stable"
+        },
+        "dst_in_count_7d": {
+          "psi": 0.0098,
+          "level": "stable"
+        },
+        "dst_in_count_30d": {
+          "psi": 0.0402,
+          "level": "stable"
+        },
+        "dst_in_sum_7d": {
+          "psi": 0.0048,
+          "level": "stable"
+        },
+        "dst_out_count_7d": {
+          "psi": 0.0019,
+          "level": "stable"
+        },
+        "dst_out_sum_2d": {
+          "psi": 0.0062,
+          "level": "stable"
+        },
+        "dst_seconds_since_activity": {
+          "psi": 0.0104,
+          "level": "stable"
+        },
+        "dst_is_new": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_unique_out_30d": {
+          "psi": 0.0182,
+          "level": "stable"
+        },
+        "src_unique_in_2d": {
+          "psi": 0.0004,
+          "level": "stable"
+        },
+        "src_unique_in_7d": {
+          "psi": 0.0021,
+          "level": "stable"
+        },
+        "dst_unique_in_2d": {
+          "psi": 0.0006,
+          "level": "stable"
+        },
+        "dst_unique_in_7d": {
+          "psi": 0.0091,
+          "level": "stable"
+        },
+        "dst_unique_out_30d": {
+          "psi": 0.0307,
+          "level": "stable"
+        },
+        "pair_count_30d": {
+          "psi": 0.0081,
+          "level": "stable"
+        },
+        "is_new_pair": {
+          "psi": 0.0074,
+          "level": "stable"
+        },
+        "reverse_pair_count_30d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "common_neighbours_30d": {
+          "psi": 0.001,
+          "level": "stable"
+        },
+        "paths_dst_to_src_2hop_7d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "paths_dst_to_src_3hop_7d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_upstream_accounts_7d": {
+          "psi": 0.0023,
+          "level": "stable"
+        },
+        "dst_shared_upstream_7d": {
+          "psi": 0.0068,
+          "level": "stable"
+        },
+        "payment_type": {
+          "psi": 0.0009,
+          "level": "stable"
+        },
+        "currency": {
+          "psi": 0.0,
+          "level": "stable"
+        }
+      },
+      "score_drift": {
+        "graph": 0.0108,
+        "rules": 0.0008,
+        "tabular": 0.0095
+      }
+    },
+    {
+      "from": "2025-03-23T00:00:00+00:00",
+      "to_exclusive": "2025-04-01T00:00:00+00:00",
+      "quality": {
+        "events": 2413,
+        "events_per_day": 268.1,
+        "repeated_content_rows": 0,
+        "self_transfers": 0,
+        "share_source_without_history": 0.0004144218814753419,
+        "share_destination_without_history": 0.0004144218814753419
+      },
+      "drift": {
+        "amount": {
+          "psi": 0.0196,
+          "level": "stable"
+        },
+        "src_out_count_1d": {
+          "psi": 0.0001,
+          "level": "stable"
+        },
+        "src_out_count_7d": {
+          "psi": 0.0107,
+          "level": "stable"
+        },
+        "src_out_count_30d": {
+          "psi": 0.01,
+          "level": "stable"
+        },
+        "src_out_sum_7d": {
+          "psi": 0.0133,
+          "level": "stable"
+        },
+        "src_in_count_7d": {
+          "psi": 0.0036,
+          "level": "stable"
+        },
+        "src_in_sum_2d": {
+          "psi": 0.003,
+          "level": "stable"
+        },
+        "src_inflow_to_amount_2d": {
+          "psi": 0.0051,
+          "level": "stable"
+        },
+        "src_mean_out_amount_30d": {
+          "psi": 0.0125,
+          "level": "stable"
+        },
+        "amount_to_src_mean": {
+          "psi": 0.0093,
+          "level": "stable"
+        },
+        "src_seconds_since_activity": {
+          "psi": 0.0136,
+          "level": "stable"
+        },
+        "src_is_new": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "dst_in_count_1d": {
+          "psi": 0.0068,
+          "level": "stable"
+        },
+        "dst_in_count_7d": {
+          "psi": 0.0347,
+          "level": "stable"
+        },
+        "dst_in_count_30d": {
+          "psi": 0.0553,
+          "level": "stable"
+        },
+        "dst_in_sum_7d": {
+          "psi": 0.0233,
+          "level": "stable"
+        },
+        "dst_out_count_7d": {
+          "psi": 0.0025,
+          "level": "stable"
+        },
+        "dst_out_sum_2d": {
+          "psi": 0.001,
+          "level": "stable"
+        },
+        "dst_seconds_since_activity": {
+          "psi": 0.0099,
+          "level": "stable"
+        },
+        "dst_is_new": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_unique_out_30d": {
+          "psi": 0.0142,
+          "level": "stable"
+        },
+        "src_unique_in_2d": {
+          "psi": 0.0006,
+          "level": "stable"
+        },
+        "src_unique_in_7d": {
+          "psi": 0.0013,
+          "level": "stable"
+        },
+        "dst_unique_in_2d": {
+          "psi": 0.0099,
+          "level": "stable"
+        },
+        "dst_unique_in_7d": {
+          "psi": 0.0302,
+          "level": "stable"
+        },
+        "dst_unique_out_30d": {
+          "psi": 0.0359,
+          "level": "stable"
+        },
+        "pair_count_30d": {
+          "psi": 0.0074,
+          "level": "stable"
+        },
+        "is_new_pair": {
+          "psi": 0.0065,
+          "level": "stable"
+        },
+        "reverse_pair_count_30d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "common_neighbours_30d": {
+          "psi": 0.0007,
+          "level": "stable"
+        },
+        "paths_dst_to_src_2hop_7d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "paths_dst_to_src_3hop_7d": {
+          "psi": 0.0,
+          "level": "stable"
+        },
+        "src_upstream_accounts_7d": {
+          "psi": 0.0131,
+          "level": "stable"
+        },
+        "dst_shared_upstream_7d": {
+          "psi": 0.005,
+          "level": "stable"
+        },
+        "payment_type": {
+          "psi": 0.0035,
+          "level": "stable"
+        },
+        "currency": {
+          "psi": 0.0,
+          "level": "stable"
+        }
+      },
+      "score_drift": {
+        "graph": 0.0396,
+        "rules": 0.0042,
+        "tabular": 0.0214
+      }
+    }
+  ]
+}

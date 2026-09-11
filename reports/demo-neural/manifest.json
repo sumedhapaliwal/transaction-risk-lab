@@ -1,6 +1,24 @@
 {
-  "created_utc": "2026-12-27T07:01:54+00:00",
-  "code_revision": "15db0ea1889c5cd8fc83b43ec7940a2fc5485366",
+  "created_utc": "2026-12-27T07:16:36+00:00",
+  "code_revision": "8da33dcc15858bc2f80fd61a37b2134714a9f616",
+  "dependencies": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "networkx": "3.7",
+    "plotly": "7.3.0",
+    "streamlit": "1.69.0",
+    "torch": "2.10.0",
+    "torch-geometric": "2.8.1"
+  },
+  "hardware": {
+    "system": "Windows 11",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "logical_cpus": 12,
+    "omp_num_threads": "2"
+  },
   "dataset": {
     "id": "synthetic-v1-seed7",
     "kind": "synthetic",
@@ -76,33 +94,18 @@
   "resources": {
     "events": 22840,
     "seconds": {
-      "features": 2.112,
-      "fit_and_select": 1.503,
-      "predict": 0.089,
-      "gnn_index": 0.238,
-      "gnn_fit": 18.866,
-      "gnn_predict": 0.859
+      "features": 1.836,
+      "fit_and_select": 1.058,
+      "predict": 0.086,
+      "gnn_index": 0.216,
+      "gnn_fit": 16.957,
+      "gnn_predict": 0.815,
+      "temporal_fit": 27.74,
+      "temporal_predict": 1.862
     },
     "peak_process_memory_mb": 240.5,
-    "gnn_peak_process_memory_mb": 475.6
-  },
-  "dependencies": {
-    "python": "3.12.13",
-    "numpy": "2.5.5",
-    "pandas": "3.1.2",
-    "scikit-learn": "1.10.0",
-    "networkx": "3.7",
-    "plotly": "7.3.0",
-    "streamlit": "1.69.0",
-    "torch": "2.10.0",
-    "torch-geometric": "2.8.1"
-  },
-  "hardware": {
-    "system": "Windows 11",
-    "machine": "AMD64",
-    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
-    "logical_cpus": 12,
-    "omp_num_threads": "2"
+    "gnn_peak_process_memory_mb": 473.3,
+    "temporal_peak_process_memory_mb": 406.6
   },
   "outputs": [
     "config.json",
@@ -115,11 +118,13 @@
     "model_graph.joblib",
     "model_rules.joblib",
     "model_tabular.joblib",
+    "model_temporal.pt",
     "outcomes.csv",
     "predictions.csv",
     "resources.json",
     "selection.json",
     "splits.json",
+    "temporal_history.json",
     "transactions.csv",
     "truth.csv"
   ]
