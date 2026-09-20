@@ -75,6 +75,7 @@ class Stream:
         )
         codes, uniques = pd.factorize(names)
         self.accounts = len(uniques)
+        self.account_names = [str(name) for name in uniques]
         self.source = codes[: len(frame)].astype(np.int64)
         self.destination = codes[len(frame) :].astype(np.int64)
         self.attributes = torch.from_numpy(attribute_matrix(frame, mean, std))
@@ -91,6 +92,16 @@ class Stream:
     def __len__(self) -> int:
         return len(self.ids)
 
+    def digest(self, events: int) -> str:
+        """Identifies the first ``events`` events, including their content."""
+        parts = hashlib.sha256()
+        parts.update("\n".join(self.ids[:events]).encode())
+        parts.update(self.seconds[:events].tobytes())
+        parts.update(self.attributes[:events].numpy().tobytes())
+        for side in (self.source, self.destination):
+            parts.update("\n".join(self.account_names[i] for i in side[:events]).encode())
+        return parts.hexdigest()
+
 
 class Memory:
     """Everything the model carries from one bucket to the next. Start a new one per run."""
@@ -102,8 +113,13 @@ class Memory:
         self.pending: tuple[int, int] | None = None  # bucket whose messages are not yet applied
         self.next_bucket = 0
 
-    def snapshot(self) -> dict:
+    def snapshot(self, stream: Stream) -> dict:
+        """A checkpoint tied to the accounts and the history it was built from."""
+        events = 0 if self.next_bucket == 0 else stream.buckets[self.next_bucket - 1][1]
         return {
+            "accounts": list(stream.account_names),
+            "events": events,
+            "digest": stream.digest(events),
             "state": self.state.clone(),
             "updated": torch.from_numpy(self.updated.copy()),
             "recent": torch.from_numpy(self.recent.copy()),
@@ -112,13 +128,33 @@ class Memory:
         }
 
     @staticmethod
-    def restore(payload: dict) -> Memory:
+    def restore(payload: dict, stream: Stream) -> Memory:
+        """Resume on ``stream``, which may have later events than the checkpoint's stream.
+
+        Refused if the processed history differs, or if events were added to a bucket that had
+        already been scored.
+        """
+        events, done = payload["events"], payload["next_bucket"]
+        processed = (
+            0 if done == 0 else (stream.buckets[done - 1][1] if done <= len(stream.buckets) else -1)
+        )
+        if processed != events or stream.digest(events) != payload["digest"]:
+            raise ValueError("the checkpoint was made from a different history")
+        code = {name: i for i, name in enumerate(stream.account_names)}
+        # Accounts seen only after the checkpoint start empty; unprocessed ones may be absent.
+        old = [i for i, name in enumerate(payload["accounts"]) if name in code]
+        new = [code[payload["accounts"][i]] for i in old]
+        state = payload["state"]
         memory = Memory.__new__(Memory)
-        memory.state = payload["state"].clone()
-        memory.updated = payload["updated"].numpy().copy()
-        memory.recent = payload["recent"].numpy().copy()
+        memory.state = torch.zeros(stream.accounts, state.shape[1])
+        memory.state[new] = state[old]
+        memory.updated = np.zeros(stream.accounts, dtype=np.int64)
+        memory.updated[new] = payload["updated"].numpy()[old]
+        recent = payload["recent"].numpy()
+        memory.recent = np.full((stream.accounts, recent.shape[1]), -1, dtype=np.int64)
+        memory.recent[new] = recent[old]
         memory.pending = None if payload["pending"] is None else tuple(payload["pending"])
-        memory.next_bucket = payload["next_bucket"]
+        memory.next_bucket = done
         return memory
 
 

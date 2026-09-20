@@ -26,7 +26,7 @@ process per run directory.
 | `GET /alerts` | alert queue (`model`, `policy` = `capacity` or `f1`, `as_of`, `limit`, `offset`) |
 | `GET /alerts/{transaction_id}` | evidence and analyst annotations |
 | `GET /alerts/{transaction_id}/evidence` | the evidence as a JSON download |
-| `POST /alerts/{transaction_id}/annotations` | add a note: `state` is `reviewing`, `escalated` or `dismissed` |
+| `POST /alerts/{transaction_id}/annotations` | add a note on a held-out alert: `state` is `reviewing`, `escalated` or `dismissed` |
 | `GET /accounts/{account}/history` | an account's transfers up to a time |
 
 `model` accepts a name (`rules`, `tabular`, `graph`) or the exact saved version from `GET /run`.
@@ -59,11 +59,13 @@ Amounts are integers in minor units (cents; hundred-millionths for Bitcoin).
   requests.
 - Resending an identical event returns the first result with `duplicate: true` and counts it once.
   Reusing an ID with other content, or an ID already in the history, is refused (`409`).
-- A batch is accepted or refused as a whole.
+- A batch is accepted or refused as a whole. If scoring or storing fails part-way, nothing from the
+  batch is kept and it can be sent again.
 - Accepted events and annotations are stored in `service.sqlite` in the run directory, so a
   restart rebuilds the same state. If the run's events change, the old file is set aside under
-  another name and a new one is started. After retraining on the same events, stored responses keep
-  the model versions that produced them; `POST /replay/reset` clears them.
+  another name, never overwritten, and brought back if those events return. A process still running
+  on the old events is refused with `409` until restarted. After retraining on the same events,
+  stored responses keep the model versions that produced them; `POST /replay/reset` clears them.
 - Invalid input returns `422`.
 
 Annotations are an analyst's notes. They are never used as labels for training or evaluation. The

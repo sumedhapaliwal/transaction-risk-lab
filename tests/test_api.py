@@ -204,4 +204,73 @@ def test_notes_for_other_data_are_set_aside(tmp_path):
     Store(path, "data-one").annotate("AL-graph-TX1", "dismissed", "routine")
     assert Store(path, "data-one").review_states() == {"AL-graph-TX1": "dismissed"}
     assert Store(path, "data-two").review_states() == {}
-    assert Store(tmp_path / "service-data-one.sqlite", "data-one").review_states()
+    assert (tmp_path / "service-data-one.sqlite").exists()
+
+
+@pytest.mark.parametrize("failing", ["record", "_score"])
+def test_a_failed_batch_leaves_no_trace_and_can_be_retried(service, monkeypatch, failing):
+    from transaction_risk.service.scoring import ScoringSession
+    from transaction_risk.service.store import Store
+
+    client = TestClient(create_app(service), raise_server_exceptions=False)
+    stamp = pd.Timestamp(client.get("/session").json()["clock"]) + pd.Timedelta(hours=1)
+    batch = [new_event(1, stamp), new_event(2, stamp + pd.Timedelta(minutes=1))]
+    owner = Store if failing == "record" else ScoringSession
+    real = getattr(owner, failing)
+    calls = []
+
+    def breaks(self, *args):
+        calls.append(None)
+        if failing == "record" or len(calls) == 2:  # the second event of the batch
+            raise OSError("disk full")
+        return real(self, *args)
+
+    monkeypatch.setattr(owner, failing, breaks)
+    assert client.post("/score", json={"events": batch}).status_code == 500
+    status = client.get("/session").json()
+    assert status["submitted_events"] == 0
+    assert status["clock"] == status["start"]
+    monkeypatch.setattr(owner, failing, real)
+    retry = client.post("/score", json={"events": batch}).json()["results"]
+    assert [r["duplicate"] for r in retry] == [False, False]
+    assert client_for(service).get("/session").json()["submitted_events"] == 2
+
+
+def test_conflicting_ids_inside_one_batch_are_a_conflict(service):
+    client = client_for(service)
+    stamp = pd.Timestamp(client.get("/session").json()["clock"]) + pd.Timedelta(hours=1)
+    pair = [new_event(1, stamp), new_event(1, stamp, amount_minor=1)]
+    assert client.post("/score", json={"events": pair}).status_code == 409
+    same = client.post("/score", json={"events": [new_event(1, stamp)] * 2}).json()["results"]
+    assert same[0] == same[1]
+    assert client.get("/session").json()["submitted_events"] == 1
+
+
+def test_stored_notes_are_never_overwritten_and_come_back(tmp_path):
+    from transaction_risk.service.store import Store, StoreMismatch
+
+    path = tmp_path / "service.sqlite"
+    first = Store(path, "data-one")
+    first.annotate("AL-graph-TX1", "dismissed", "from one")
+    second = Store(path, "data-two")
+    second.annotate("AL-graph-TX1", "escalated", "from two")
+    with pytest.raises(StoreMismatch):
+        first.annotate("AL-graph-TX1", "reviewing", "written by a stale process")
+    with pytest.raises(StoreMismatch):
+        first.review_states()
+    for _ in range(2):
+        assert [a["note"] for a in Store(path, "data-one").annotations("AL-graph-TX1")] == [
+            "from one"
+        ]
+        assert [a["note"] for a in Store(path, "data-two").annotations("AL-graph-TX1")] == [
+            "from two"
+        ]
+
+
+def test_notes_are_refused_for_events_outside_the_held_out_queue(service):
+    client = client_for(service)
+    predictions = pd.read_csv(service / "predictions.csv")
+    earlier = predictions[(predictions["model"] == "graph") & (predictions["split"] != "test")]
+    top = earlier.sort_values("calibrated_probability", ascending=False).iloc[0]
+    reply = client.post(f"/alerts/{top['transaction_id']}/annotations", json={"state": "reviewing"})
+    assert reply.status_code == 409

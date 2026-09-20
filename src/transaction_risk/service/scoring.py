@@ -121,9 +121,14 @@ class ScoringSession:
             return self._submit(events)
 
     def _submit(self, events: list[dict]) -> list[dict]:
-        frame = pd.DataFrame([self._transaction(e) for e in events])
-        frame = validate_transactions(frame)  # raises on conflicting IDs inside the batch
-        incoming = _as_transactions(frame)
+        parsed = [self._transaction(e) for e in events]
+        seen: dict[str, Transaction] = {}
+        for tx in parsed:
+            if seen.setdefault(tx.transaction_id, tx) != tx:
+                raise ScoringConflict(
+                    f"{tx.transaction_id} appears twice in the batch with other content"
+                )
+        incoming = _as_transactions(validate_transactions(pd.DataFrame(parsed)))
 
         fresh: list[Transaction] = []
         repeated: dict[str, dict] = {}
@@ -145,17 +150,23 @@ class ScoringSession:
                 fresh.append(tx)
 
         results: dict[str, dict] = dict(repeated)
+        committed = list(self.responses.values())
         records = []
-        for tx in fresh:  # already in time order
-            self._advance(tx.timestamp)
-            response = self._score(tx)
-            payload = _payload(tx)
-            self.pending.append(tx)
-            self.responses[tx.transaction_id] = (payload, response)
-            records.append((tx.transaction_id, payload, response))
-            results[tx.transaction_id] = response | {"duplicate": False}
-        if records:
-            self.store.record(records)
+        try:
+            for tx in fresh:  # already in time order
+                self._advance(tx.timestamp)
+                response = self._score(tx)
+                payload = _payload(tx)
+                self.pending.append(tx)
+                self.responses[tx.transaction_id] = (payload, response)
+                records.append((tx.transaction_id, payload, response))
+                results[tx.transaction_id] = response | {"duplicate": False}
+            if records:
+                self.store.record(records)
+        except BaseException:
+            # Nothing from this batch was stored, so none of it may stay in memory either.
+            self._load(self.start, committed)
+            raise
         return [results[e["transaction_id"]] for e in events]
 
     def _score(self, tx: Transaction) -> dict:

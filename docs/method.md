@@ -96,7 +96,8 @@ an adaptation with its own protocol.
   and neighbour lists as they stood before the bucket, then the bucket is added. The paper instead
   processes fixed-size batches. Scores may be up to an hour stale.
 - **Memory** is one vector per account, updated by a GRU from the averaged messages of a bucket. A
-  run starts from empty memory; checkpoints restore it exactly.
+  run starts from empty memory. A checkpoint can be resumed on the same history, also with later
+  events added; it is refused if the processed history differs.
 - **Embedding** is one attention layer over an account's ten most recent neighbours, with the time
   elapsed encoded by learned cosines.
 - **Labels** enter only the training loss. Replaying calibration and test history updates memory
@@ -113,6 +114,10 @@ label arriving exactly 0, 1, 3 or 7 days after its event; boosted trees under th
 train window, and without memory or without time encoding at a 3-day delay. Graph features are
 ablated by comparing `tabular` with `graph`. `evaluation/delayed.py` holds the rules for which
 labels each fit may use. Results: [reports/experiments](../reports/experiments/report.md).
+
+The comparison is not perfectly even: the temporal model picks its epoch using calibration labels,
+which the `train_window` trees do not use at all. This favours the temporal model, which still
+scores lower.
 
 ## Change made after seeing held-out results
 

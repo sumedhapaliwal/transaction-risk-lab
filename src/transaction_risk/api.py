@@ -22,7 +22,7 @@ from . import __version__, pipeline
 from .data.contracts import CURRENCIES, PAYMENT_TYPES
 from .replay import snapshot
 from .service.scoring import ScoringConflict, ScoringSession
-from .service.store import MAX_NOTE_LENGTH, REVIEW_STATES, Store
+from .service.store import MAX_NOTE_LENGTH, REVIEW_STATES, Store, StoreMismatch
 
 MAX_BATCH = 100
 MAX_PAGE = 500
@@ -121,6 +121,10 @@ def create_app(run_dir: Path) -> FastAPI:
 
     @app.exception_handler(ScoringConflict)
     async def conflict(_: Request, error: ScoringConflict) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=409)
+
+    @app.exception_handler(StoreMismatch)
+    async def stale(_: Request, error: StoreMismatch) -> JSONResponse:
         return JSONResponse({"detail": str(error)}, status_code=409)
 
     @app.exception_handler(ValueError)
@@ -258,7 +262,10 @@ def create_app(run_dir: Path) -> FastAPI:
         policy: Policy = "capacity",
     ) -> dict:
         bundle = evidence_for(transaction_id, model, policy)
-        if not bundle["score"]["is_alert"]:
+        held_out = predictions[
+            (predictions["transaction_id"] == transaction_id) & (predictions["split"] == "test")
+        ]
+        if held_out.empty or not bundle["score"]["is_alert"]:
             raise HTTPException(409, "this transaction is not an alert under that model and policy")
         return store.annotate(bundle["alert_id"], request.state, request.note)
 

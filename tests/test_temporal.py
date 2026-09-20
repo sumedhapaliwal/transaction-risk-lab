@@ -75,11 +75,33 @@ def test_memory_checkpoint_resumes_exactly(tmp_path):
     whole = m.score(stream)
     memory = temporal.Memory(stream.accounts, m.config)
     head = m.score(stream, stop=2, memory=memory)
-    torch.save(memory.snapshot(), tmp_path / "memory.pt")
-    restored = temporal.Memory.restore(torch.load(tmp_path / "memory.pt", weights_only=True))
+    torch.save(memory.snapshot(stream), tmp_path / "memory.pt")
+    saved = torch.load(tmp_path / "memory.pt", weights_only=True)
+    restored = temporal.Memory.restore(saved, stream)
     tail = m.score(stream, memory=restored)
     np.testing.assert_array_equal(np.where(np.isnan(head), tail, head), whole)
     assert np.isnan(tail[:2]).all()
+
+
+def test_checkpoint_resumes_on_a_longer_stream_and_refuses_another_history():
+    m = model()
+    # D only receives before the checkpoint and pays afterwards, which renumbers the accounts.
+    early = [("A", "D", 0), ("B", "C", 70)]
+    later = [*early, ("D", "A", 140), ("E", "B", 200), ("C", "D", 260)]
+    short, full = m.stream(events(early)), m.stream(events(later))
+    memory = temporal.Memory(short.accounts, m.config)
+    m.score(short, memory=memory)
+    saved = memory.snapshot(short)
+    resumed = m.score(full, memory=temporal.Memory.restore(saved, full))
+    np.testing.assert_allclose(resumed[2:], m.score(full)[2:], rtol=1e-6)
+
+    changed = events(later)
+    changed.loc[0, "amount_minor"] = 5
+    with pytest.raises(ValueError, match="different history"):
+        temporal.Memory.restore(saved, m.stream(changed))
+    joined = events([*early, ("A", "B", 75)])  # lands in an already scored bucket
+    with pytest.raises(ValueError, match="different history"):
+        temporal.Memory.restore(saved, m.stream(joined))
 
 
 def test_ablations_switch_off_memory_and_time():

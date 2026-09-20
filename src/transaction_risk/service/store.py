@@ -34,34 +34,63 @@ CREATE TABLE IF NOT EXISTS session (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
 
+class StoreMismatch(ValueError):
+    """The file now belongs to other data than the process that is using it."""
+
+
+def _stored_key(path: Path) -> str:
+    db = sqlite3.connect(path, timeout=10)
+    try:
+        row = db.execute("SELECT value FROM session WHERE key = 'dataset'").fetchone()
+    except sqlite3.OperationalError:
+        return "unknown"
+    finally:
+        db.close()
+    return row[0] if row else "unknown"
+
+
 class Store:
     """``dataset_key`` identifies the data the notes and events refer to.
 
     Transaction IDs repeat between datasets, so a file written for other data is set aside under
-    another name rather than reused.
+    another name, never overwritten, and brought back when its data returns. Every later read or
+    write checks that the file still belongs to the same data.
     """
 
     def __init__(self, path: Path, dataset_key: str):
         self.path = Path(path)
-        if self.path.exists():
-            previous = self._stored_key()
-            if previous != dataset_key:
-                aside = self.path.with_name(f"{self.path.stem}-{previous[:12]}{self.path.suffix}")
-                self.path.replace(aside)
-        with self._connect() as db:
-            db.executescript(_SCHEMA)
-            db.execute("INSERT OR REPLACE INTO session VALUES ('dataset', ?)", (dataset_key,))
+        self.key = dataset_key
+        if self.path.exists() and _stored_key(self.path) != dataset_key:
+            self.path.rename(self._unused_name(_stored_key(self.path)))
+        if not self.path.exists():
+            earlier = [p for p in self._set_aside(dataset_key) if _stored_key(p) == dataset_key]
+            if earlier:
+                max(earlier, key=lambda p: p.stat().st_mtime_ns).rename(self.path)
+        db = sqlite3.connect(self.path, timeout=10)
+        try:
+            with db:
+                db.executescript(_SCHEMA)
+                db.execute("INSERT OR REPLACE INTO session VALUES ('dataset', ?)", (dataset_key,))
+        finally:
+            db.close()
 
-    def _stored_key(self) -> str:
-        with self._connect() as db:
-            try:
-                row = db.execute("SELECT value FROM session WHERE key = 'dataset'").fetchone()
-            except sqlite3.OperationalError:
-                return "unknown"
-        return row[0] if row else "unknown"
+    def _set_aside(self, key: str) -> list[Path]:
+        return list(self.path.parent.glob(f"{self.path.stem}-{key[:12]}*{self.path.suffix}"))
+
+    def _unused_name(self, key: str) -> Path:
+        stem = f"{self.path.stem}-{key[:12]}"
+        candidate, number = self.path.with_name(f"{stem}{self.path.suffix}"), 1
+        while candidate.exists():
+            number += 1
+            candidate = self.path.with_name(f"{stem}-{number}{self.path.suffix}")
+        return candidate
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
+        if not self.path.exists() or _stored_key(self.path) != self.key:
+            raise StoreMismatch(
+                "stored notes now belong to other data; restart the application or service"
+            )
         db = sqlite3.connect(self.path, timeout=10)
         try:
             with db:  # commits on success, rolls back on error
