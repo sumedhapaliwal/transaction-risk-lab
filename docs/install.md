@@ -37,7 +37,10 @@ docker run --rm -p 127.0.0.1:8501:8501 transaction-risk-lab
 ```
 
 The image holds the demo run, so starting it trains nothing. It does not include the neural models.
-**The image has not been built or run**: no container engine was available when it was written.
+The image was built and run on Docker 29.6.2 (Linux engine on Windows): the application and the
+service each reached a healthy state, the models trained in the image reproduced the published
+test results to within floating-point rounding (about 1e-13), and scores returned by the service for
+held-out events matched the saved predictions to the same tolerance.
 
 Publish ports to the loopback address only. The application and the service have no
 authentication, and the application lets any visitor add analyst notes, so neither is suitable for

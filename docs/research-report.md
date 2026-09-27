@@ -84,8 +84,8 @@ From [failures.md](../reports/demo/failures.md), at the review-capacity threshol
 ## Operations
 
 - Latency per event for features and one model call is a few milliseconds on the measured machine;
-  see each report. Under concurrent load the service tops out near 55 scored events per second in
-  one process ([load test](../reports/load-test.md)).
+  see each report. Under concurrent load the service tops out at about 50 to 55 scored events per
+  second in one process ([load test](../reports/load-test.md)).
 - [Drift report](../reports/demo/monitoring.md): no input moved past the usual "moderate" level,
   as expected from a stationary generator. It says nothing about accuracy.
 

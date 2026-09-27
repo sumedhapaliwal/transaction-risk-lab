@@ -13,6 +13,6 @@
 | HTTP service with online scoring | implemented and tested; no authentication |
 | Data-quality and drift report | implemented; run on the demo data |
 | Service load test | measured on one machine |
-| Container image | Dockerfile written; not built or run |
+| Container image | built, run and checked locally; not published |
 | Hosted preview | none |
 | Incremental fine-tuning of the neural models as labels arrive | not implemented |

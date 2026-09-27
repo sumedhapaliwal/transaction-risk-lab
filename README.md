@@ -191,6 +191,8 @@ src/transaction_risk/
 app/            Streamlit interface
 ```
 
+A CPU demo container is described in [docs/install.md](docs/install.md).
+
 Documentation: [method](docs/method.md), [data and import](docs/data.md),
 [installation and container](docs/install.md), [HTTP service](docs/api.md),
 [model card](docs/model-card.md), [dataset card](docs/dataset-card.md),
@@ -222,7 +224,6 @@ installed Edge or Chrome).
 - One estimator family. The demo run tries one predeclared setting; the IBM configuration tries
   three.
 - No authentication. The app and service are meant to run locally; there is no hosted version.
-- The Dockerfile has not been built or run.
 - Neural models are not updated as new labels arrive.
 - Saved models are pickle files. Load only models you trained yourself.
 - Latency figures are single-process measurements on one machine, not a capacity claim.
